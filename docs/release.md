@@ -1,8 +1,8 @@
 # Releasing KeyCellar
 
 Everything runs on this Mac. There is no Apple Developer Program, no notarization and no
-update feed — `scripts/release.sh` is the whole process. The DMG it produces is universal
-(Apple silicon + Intel) and can be handed to other people; see "Distributing" below.
+update feed — `scripts/release.sh` is the whole process. It produces one DMG per chip
+(Apple silicon and Intel), each of which can be handed to other people; see "Distributing" below.
 
 ## One-time setup
 
@@ -14,15 +14,16 @@ update feed — `scripts/release.sh` is the whole process. The DMG it produces i
 ## Cutting a release
 
 ```bash
-./scripts/release.sh          # tests → version prompt → Release build → verify → DMG
+./scripts/release.sh          # tests → version prompt → Release build → verify → a DMG per chip
 ./scripts/install-local.sh    # copies release-output/<version>/KeyCellar.app to /Applications
 ```
 
 `release.sh` runs both test suites, asks for the version (written into
 `KeyCellarApp/Info.plist`, both `CFBundleShortVersionString` and `CFBundleVersion`), builds Release, then checks the signature, Hardened Runtime
 that the entitlements are exactly App Sandbox + user-selected files (nothing else may ship)
-and that the binary contains both arm64 and x86_64. Output:
-`release-output/<version>/KeyCellar-<version>.dmg` and the `.app`.
+and that the binary contains both arm64 and x86_64, then makes a copy for each chip (`ditto --arch`)
+and a DMG of each. Output: `release-output/<version>/KeyCellar-<version>-AppleSilicon.dmg`,
+`KeyCellar-<version>-Intel.dmg` and the `.app`.
 
 The version must be `MAJOR.MINOR.PATCH` and not lower than the current one. If anything fails
 after the version was written, `Info.plist` is restored, so a failed run never leaves a
@@ -111,8 +112,8 @@ git push origin v<version>
 On github.com/dangkhoabach/KeyCellar/releases/new pick that tag, title it
 `KeyCellar <version>` and write the English release notes, then an Install paragraph
 (**Open Anyway** on first launch and replacing the app in `/Applications` for an installed
-copy) and the DMG's SHA-256. Attach the same `KeyCellar-<version>.dmg` that went to the
-download page, not a rebuild, and check that the SHA-256 GitHub shows for the asset matches.
+copy) and each DMG's SHA-256. Attach the same two DMGs (`KeyCellar-<version>-AppleSilicon.dmg`, `KeyCellar-<version>-Intel.dmg`) that went to the
+download page, not a rebuild, and check that the SHA-256 GitHub shows for each asset matches.
 Older versions get no GitHub release. The GitHub release is for people who find the app
 through the repository.
 

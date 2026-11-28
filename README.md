@@ -54,8 +54,8 @@ The output lists exactly two entitlements, `com.apple.security.app-sandbox` and
 ## Requirements
 
 macOS 14 or later and a Secure Enclave: any Apple silicon Mac, or an Intel Mac with the T2
-chip (2018 and later). Without one the app explains why and quits. The release build is
-universal.
+chip (2018 and later). Without one the app explains why and quits. Each release has a
+download for Apple silicon and one for Intel.
 
 ## Install
 

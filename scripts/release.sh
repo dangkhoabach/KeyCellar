@@ -106,21 +106,51 @@ EXPECTED='<key>com.apple.security.app-sandbox</key><key>com.apple.security.files
 [ "$ENTITLEMENTS" = "$EXPECTED" ] || { echo "Error: unexpected entitlements: $ENTITLEMENTS" >&2; exit 1; }
 echo "    entitlements OK, hardened runtime OK, architectures: $ARCHS_BUILT"
 
-echo "==> Creating DMG"
-DMG_PATH="$OUT_DIR/KeyCellar-$VERSION.dmg"
-rm -f "$DMG_PATH"
-create-dmg \
-  --volname "$APP_NAME" \
-  --window-pos 200 120 \
-  --window-size 660 400 \
-  --icon-size 100 \
-  --icon "$APP_NAME.app" 160 185 \
-  --hide-extension "$APP_NAME.app" \
-  --app-drop-link 460 185 \
-  "$DMG_PATH" \
-  "$APP_PATH"
+# One installer per chip instead of the universal build: each holds only its own code, about
+# half the download, and goes up as its own platform at admin.dangkhoabach.vn, "macOS (Apple
+# Silicon)" and "macOS (Intel)". The appcast offers each Mac its own, so the copies already
+# installed keep updating. ditto --arch thins every Mach-O in the bundle; each slice carries its
+# own signature, so nothing is re-signed, which the checks below confirm.
+thin_app() {
+  local arch=$1
+  THIN_PATH="$BUILD_DIR/thin-$arch/$APP_NAME.app"
+  mkdir -p "$(dirname "$THIN_PATH")"
+  ditto --arch "$arch" "$APP_PATH" "$THIN_PATH"
+  # ditto leaves out a file that has no slice for the arch rather than copying it as it is.
+  diff <(cd "$APP_PATH" && find . | sort) <(cd "$THIN_PATH" && find . | sort) >/dev/null || {
+    echo "Error: the $arch build is missing files the universal one has." >&2
+    exit 1
+  }
+  [ "$(lipo -archs "$THIN_PATH/Contents/MacOS/$APP_NAME")" = "$arch" ] || {
+    echo "Error: the $arch build's binary is not $arch only." >&2
+    exit 1
+  }
+  codesign --verify --deep --strict "$THIN_PATH" || {
+    echo "Error: the $arch build failed signature verification." >&2
+    exit 1
+  }
+}
+
+for ARCH in arm64 x86_64; do
+  case "$ARCH" in arm64) CHIP="AppleSilicon" ;; x86_64) CHIP="Intel" ;; esac
+  thin_app "$ARCH"
+
+  echo "==> Creating DMG ($CHIP)"
+  DMG_PATH="$OUT_DIR/KeyCellar-$VERSION-$CHIP.dmg"
+  rm -f "$DMG_PATH"
+  create-dmg \
+    --volname "$APP_NAME" \
+    --window-pos 200 120 \
+    --window-size 660 400 \
+    --icon-size 100 \
+    --icon "$APP_NAME.app" 160 185 \
+    --hide-extension "$APP_NAME.app" \
+    --app-drop-link 460 185 \
+    "$DMG_PATH" \
+    "$THIN_PATH"
+done
 
 cp -R "$APP_PATH" "$OUT_DIR/"
 echo
-echo "Done: $DMG_PATH"
+echo "Done: $OUT_DIR/KeyCellar-$VERSION-AppleSilicon.dmg and $OUT_DIR/KeyCellar-$VERSION-Intel.dmg"
 echo "Install with: ./scripts/install-local.sh $VERSION"
