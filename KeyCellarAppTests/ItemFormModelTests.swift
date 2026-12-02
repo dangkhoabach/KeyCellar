@@ -66,6 +66,24 @@ import Testing
         #expect(try await env.vault.reveal(itemId: item.id, field: "notes").string == "top shelf")
     }
 
+    @Test func sshKeyPasswordIsOptionalAndCanBeAddedLater() async throws {
+        let env = try Env()
+        let create = env.form(.create(kind: .sshKey))
+        create.title = "Web server"
+        create.values["privateKey"] = "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----"
+        create.values["passphrase"] = "key phrase"
+        #expect(await create.save())
+        let item = try #require(try env.items.fetch(ItemQuery()).first)
+        #expect(try env.items.blobs(for: item.id).map(\.field).sorted() == ["passphrase", "privateKey"])
+
+        let edit = env.form(.edit(item))
+        edit.values["password"] = "sudo pass"
+        #expect(await edit.save())
+        #expect(try env.items.blobs(for: item.id).map(\.field).sorted() == ["passphrase", "password", "privateKey"])
+        #expect(try await env.vault.reveal(itemId: item.id, field: "password").string == "sudo pass")
+        #expect(try await env.vault.reveal(itemId: item.id, field: "passphrase").string == "key phrase", "left empty, unchanged")
+    }
+
     @Test func prefillFromClipboardDetection() throws {
         let env = try Env()
         let form = env.form(.create(kind: nil))

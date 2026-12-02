@@ -62,6 +62,8 @@ public struct KindTemplate: Sendable {
             FieldSpec("publicKey", "Public Key", multiline: true),
             FieldSpec("privateKey", "Private Key", secret: true, primary: true, multiline: true),
             FieldSpec("passphrase", "Passphrase", secret: true),
+            // The account's own password on the host, e.g. for sudo; optional.
+            FieldSpec("password", "Password", secret: true),
             FieldSpec("notes", "Notes", secret: true, multiline: true),
         ]),
         // The KEY=VALUE pairs are dynamic: each VALUE is its own blob under
