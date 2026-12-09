@@ -1,5 +1,7 @@
 # KeyCellar
 
+![Revealing an API key with Touch ID, then the recovery codes](docs/screenshots/reveal-with-touch-id.webp)
+
 A personal, native macOS vault for API keys, passwords, SSH keys, `.env` sets, secure notes
 and 2FA recovery codes. One user, one Mac: no account, no server, no sync, and no network
 access at all.
