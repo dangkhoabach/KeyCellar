@@ -37,6 +37,7 @@ struct ItemDetailView: View {
                         actions.rotate(rotating.item, field: rotating.field.key, newValue: value)
                         actions.rotating = nil
                     } onCancel: { actions.rotating = nil }
+                    .environment(\.locale, AppLocale.selected.locale)
                 }
             }
             .confirmationDialog("Export as a plain .env file?", isPresented: $confirmEnvExport) {

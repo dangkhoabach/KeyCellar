@@ -28,24 +28,27 @@ struct BackupSettingsView: View {
         }
         .formStyle(.grouped)
         .sheet(item: $sheet) { sheet in
-            switch sheet {
-            case .exportPassphrase:
-                PassphraseSheet(purpose: .create(title: "Choose a passphrase for this backup")) { passphrase in
-                    self.sheet = nil
-                    run { await backup.exportNow(passphrase: passphrase) }
-                } onCancel: { self.sheet = nil }
-            case .sessionPassphrase:
-                PassphraseSheet(purpose: .create(title: "Passphrase for scheduled backups")) { passphrase in
-                    backup.setSessionPassphrase(passphrase)
-                    self.sheet = nil
-                    run { await backup.runScheduledBackupIfDue() }
-                } onCancel: { self.sheet = nil }
-            case .importFile(let url, let header):
-                ImportSheet(header: header) { passphrase, mode in
-                    self.sheet = nil
-                    run { await backup.importFile(url, passphrase: passphrase, mode: mode) }
-                } onCancel: { self.sheet = nil }
+            Group {
+                switch sheet {
+                case .exportPassphrase:
+                    PassphraseSheet(purpose: .create(title: "Choose a passphrase for this backup")) { passphrase in
+                        self.sheet = nil
+                        run { await backup.exportNow(passphrase: passphrase) }
+                    } onCancel: { self.sheet = nil }
+                case .sessionPassphrase:
+                    PassphraseSheet(purpose: .create(title: "Passphrase for scheduled backups")) { passphrase in
+                        backup.setSessionPassphrase(passphrase)
+                        self.sheet = nil
+                        run { await backup.runScheduledBackupIfDue() }
+                    } onCancel: { self.sheet = nil }
+                case .importFile(let url, let header):
+                    ImportSheet(header: header) { passphrase, mode in
+                        self.sheet = nil
+                        run { await backup.importFile(url, passphrase: passphrase, mode: mode) }
+                    } onCancel: { self.sheet = nil }
+                }
             }
+            .environment(\.locale, AppLocale.selected.locale)
         }
     }
 

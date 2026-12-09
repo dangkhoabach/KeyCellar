@@ -26,7 +26,7 @@ struct RotateSheet: View {
                     Button { showGenerator = true } label: { Image(systemName: "dice") }
                         .buttonStyle(.borderless)
                         .popover(isPresented: $showGenerator) {
-                            PasswordGeneratorView { value = $0; showGenerator = false }
+                            PasswordGeneratorView { value = $0; showGenerator = false }.environment(\.locale, AppLocale.selected.locale)
                         }
                 }
             }

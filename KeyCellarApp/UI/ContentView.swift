@@ -67,7 +67,7 @@ struct ContentView: View {
         }
         .onChange(of: navigation.selectedItemId, initial: true) { _, id in detail.show(itemId: id) }
         .sheet(item: $actions.form) { form in
-            ItemFormView(model: form) { actions.form = nil }
+            ItemFormView(model: form) { actions.form = nil }.environment(\.locale, AppLocale.selected.locale)
         }
         .overlay(alignment: .bottom) { CopyToast(clipboard: clipboard) }
         .confirmationDialog(purgeTitle, isPresented: Binding(get: { !actions.pendingPurge.isEmpty }, set: { if !$0 { actions.pendingPurge = [] } })) {

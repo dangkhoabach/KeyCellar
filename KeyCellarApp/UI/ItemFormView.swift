@@ -169,6 +169,7 @@ struct ItemFormView: View {
                         model.values[spec.key] = generated
                         generatorField = nil
                     }
+                    .environment(\.locale, AppLocale.selected.locale)
                 }
             }
         }
