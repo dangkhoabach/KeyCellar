@@ -81,6 +81,7 @@ final class AppServices {
         let session = self.session
         idleMonitor = IdleMonitor(
             policy: { preferences.autoLock },
+            unlockedSince: { session.unlockedSince },
             onLock: { session.lock() }
         )
         let actions = ItemActions(vault: vault, items: items, projects: projects, clipboard: clipboard,

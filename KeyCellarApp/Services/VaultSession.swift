@@ -44,6 +44,10 @@ final class VaultSession {
     }
 
     var isLocked: Bool { state == .locked }
+    /// For the auto-lock: the unlock counts as activity (`IdleMonitor`).
+    var unlockedSince: Date? {
+        if case .unlocked(let since) = state { since } else { nil }
+    }
     var isUnlocking: Bool { unlockTask != nil }
 
     /// Touch ID / login password via the sealer. On success the same

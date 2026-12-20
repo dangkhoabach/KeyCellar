@@ -54,4 +54,29 @@ import Testing
         #expect(session.isLocked)
         #expect(session.lastUnlockError == nil, "dismissing Touch ID is not an error")
     }
+
+    @Test func anUnlockWithOnlyTouchIDCountsAsActivityForTheAutoLock() async throws {
+        let vault = SecretVault(database: try AppDatabase.inMemory(), sealer: SoftwareSealer())
+        let session = VaultSession(vault: vault, clipboard: ClipboardService(pasteboard: NSPasteboard(name: NSPasteboard.Name("x-\(UUID())"))))
+        let monitor = IdleMonitor(policy: { AutoLockPolicy(idleTimeout: .fiveMinutes) },
+                                  unlockedSince: { session.unlockedSince },
+                                  onLock: { session.lock() })
+        #expect(session.unlockedSince == nil)
+        await session.unlock()
+        let unlockedAt = try #require(session.unlockedSince)
+
+        // Away from the keyboard for 10 minutes, back with only a finger on
+        // the sensor: the next poll must not lock again at once.
+        let now = unlockedAt.addingTimeInterval(10)
+        #expect(monitor.idleSeconds(sinceInput: 600, now: now) == 10)
+        monitor.handle(.idle(seconds: monitor.idleSeconds(sinceInput: 600, now: now)))
+        #expect(!session.isLocked)
+
+        // Five minutes on from the unlock without input, it locks as before.
+        let later = unlockedAt.addingTimeInterval(301)
+        monitor.handle(.idle(seconds: monitor.idleSeconds(sinceInput: 900, now: later)))
+        #expect(session.isLocked)
+        #expect(session.unlockedSince == nil)
+        #expect(monitor.idleSeconds(sinceInput: 42, now: later) == 42, "while locked only the input counts")
+    }
 }

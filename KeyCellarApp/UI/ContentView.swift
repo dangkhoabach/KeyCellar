@@ -13,6 +13,7 @@ struct ContentView: View {
     private let session: VaultSession
     private let preferences: AppPreferences
     private let backup: BackupManager
+    private let idleMonitor: IdleMonitor
     @State private var settingsSection: SettingsSection = .general
 
     init(services: AppServices = .shared) {
@@ -25,6 +26,7 @@ struct ContentView: View {
         session = services.session
         self.preferences = preferences
         backup = services.backup
+        idleMonitor = services.idleMonitor
     }
 
     var body: some View {
@@ -62,7 +64,7 @@ struct ContentView: View {
                 // sidebar runs the window's full height, and a bar across
                 // the bottom would cover its pinned Settings row.
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    StatusBarView(preferences: preferences, clipboard: clipboard, backup: backup)
+                    StatusBarView(preferences: preferences, clipboard: clipboard, backup: backup, idleMonitor: idleMonitor)
                 }
         }
         .onChange(of: navigation.selectedItemId, initial: true) { _, id in detail.show(itemId: id) }

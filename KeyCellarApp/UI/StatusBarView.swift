@@ -7,12 +7,13 @@ struct StatusBarView: View {
     let preferences: AppPreferences
     let clipboard: ClipboardService
     let backup: BackupManager
+    let idleMonitor: IdleMonitor
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             HStack(spacing: 16) {
                 if preferences.autoLock.idleTimeout != .never {
-                    let remaining = max(0, Double(preferences.autoLock.idleTimeout.rawValue) - IdleMonitor.secondsSinceLastInput())
+                    let remaining = max(0, Double(preferences.autoLock.idleTimeout.rawValue) - idleMonitor.idleSeconds())
                     Label("Auto-lock in \(Duration.seconds(remaining).formatted(.time(pattern: .minuteSecond)))", systemImage: "lock")
                 }
                 if let seconds = clipboard.remainingSeconds {

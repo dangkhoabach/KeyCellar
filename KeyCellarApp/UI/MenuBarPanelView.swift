@@ -57,7 +57,10 @@ private struct MenuBarPanelContent: View {
                         .disabled(services.session.isUnlocking)
                 }
                 .padding(14)
-                .onAppear { unlock() }
+                // Only while the panel is on screen: it is kept after its
+                // first opening, and its content follows the vault even when
+                // closed, so an auto-lock would bring Touch ID up unasked.
+                .onAppear { if StatusBarController.shared.isPanelOpen { unlock() } }
             } else {
                 QuickSearchView(model: model,
                                 onCopy: { item in
