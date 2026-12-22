@@ -68,6 +68,11 @@ struct SecretFieldRow: View {
                 Text(verbatim: "••••••••••••••••")
                     .tracking(1.5)
                     .foregroundStyle(Palette.textSoft)
+                    // One line in a narrow column: what does not fit is cut
+                    // off, neither wrapped nor ended with an ellipsis.
+                    .fixedSize()
+                    .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    .clipped()
                     .accessibilityLabel("Hidden")
             }
         } actions: {
