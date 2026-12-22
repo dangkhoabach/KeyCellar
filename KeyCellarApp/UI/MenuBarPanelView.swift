@@ -11,11 +11,13 @@ struct MenuBarPanelView: View {
     /// Counts the openings: the content is made again for each, so it
     /// unlocks or focuses the search as it appears.
     @State private var opening = 0
+    /// The panel is kept after it closes. Made for its first opening, so open.
+    @State private var isOpen = true
 
     var body: some View {
         // The panel is not part of a SwiftUI scene, so the in-app language is
         // applied here rather than inherited.
-        MenuBarPanelContent()
+        MenuBarPanelContent(isOpen: isOpen)
             .id(opening)
             .environment(\.locale, (AppLocale(rawValue: languageRaw) ?? .systemDefault).locale)
             .frame(width: Self.width)
@@ -23,11 +25,16 @@ struct MenuBarPanelView: View {
                 StatusBarController.shared.fitPanel(height: height)
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            .onReceive(NotificationCenter.default.publisher(for: .menuBarPanelOpened)) { _ in opening += 1 }
+            .onReceive(NotificationCenter.default.publisher(for: .menuBarPanelOpened)) { _ in
+                opening += 1
+                isOpen = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .menuBarPanelClosed)) { _ in isOpen = false }
     }
 }
 
 private struct MenuBarPanelContent: View {
+    let isOpen: Bool
     private let services = AppServices.shared
     @State private var model = QuickSearchModel(repository: AppServices.shared.items, limit: 5)
 
@@ -89,17 +96,23 @@ private struct MenuBarPanelContent: View {
         } else if timeout == .never {
             Label("Unlocked", systemImage: "lock.open")
         } else {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let remaining = max(0, Double(timeout.rawValue) - services.idleMonitor.idleSeconds())
-                let _ = context.date
-                Label {
-                    Text(Duration.seconds(remaining), format: .time(pattern: .minuteSecond))
-                } icon: {
-                    Image(systemName: "lock.open")
-                }
-                .help("Auto-lock in \(Duration.seconds(remaining).formatted(.time(pattern: .minuteSecond)))")
+            // Not in a closed panel: the clock would redraw it every second.
+            if isOpen {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in countdown(timeout) }
+            } else {
+                countdown(timeout)
             }
         }
+    }
+
+    private func countdown(_ timeout: AutoLockPolicy.IdleTimeout) -> some View {
+        let remaining = max(0, Double(timeout.rawValue) - services.idleMonitor.idleSeconds())
+        return Label {
+            Text(Duration.seconds(remaining), format: .time(pattern: .minuteSecond))
+        } icon: {
+            Image(systemName: "lock.open")
+        }
+        .help("Auto-lock in \(Duration.seconds(remaining).formatted(.time(pattern: .minuteSecond)))")
     }
 
     private var footer: some View {

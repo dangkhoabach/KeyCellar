@@ -59,6 +59,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
         panel?.orderOut(nil)
         statusItem?.button?.highlight(false)
         lastClosedAt = Date()
+        NotificationCenter.default.post(name: .menuBarPanelClosed, object: nil)
     }
 
     /// The panel as tall as what it shows, growing and shrinking from its
@@ -144,6 +145,7 @@ final class StatusBarController: NSObject, NSWindowDelegate {
 
 extension Notification.Name {
     static let menuBarPanelOpened = Notification.Name("KeyCellarMenuBarPanelOpened")
+    static let menuBarPanelClosed = Notification.Name("KeyCellarMenuBarPanelClosed")
 }
 
 /// The window under the status item. A non-activating panel: it takes the
