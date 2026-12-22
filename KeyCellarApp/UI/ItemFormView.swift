@@ -21,6 +21,8 @@ struct ItemFormView: View {
         }
         .frame(width: 560)
         .frame(minHeight: 420)
+        .background(Palette.window)
+        .tint(Palette.accent)
     }
 
     // MARK: Step 1
@@ -39,11 +41,14 @@ struct ItemFormView: View {
                             // every card the same size.
                             Image(systemName: kind.systemImage)
                                 .font(.system(size: 28))
+                                .foregroundStyle(Palette.accent)
                                 .frame(height: 36)
                             Text(kind.singularTitle).font(.headline)
                         }
                         .frame(maxWidth: .infinity, minHeight: 100)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 16))
+                        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Palette.line))
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -100,6 +105,7 @@ struct ItemFormView: View {
                 }
             }
             .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
             .disabled(model.isLoading)
             .overlay {
                 if model.isLoading { ProgressView("Decrypting current values…") }
@@ -108,12 +114,13 @@ struct ItemFormView: View {
             Divider()
             HStack {
                 if let message = model.validationMessage ?? model.saveError {
-                    Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red).font(.callout)
+                    Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.danger).font(.callout)
                 }
                 Spacer()
                 Button("Cancel", role: .cancel, action: onDone).keyboardShortcut(.cancelAction)
                 Button(model.isEditing ? "Save" : "Add") { save() }
                     .keyboardShortcut(.defaultAction)
+                    .primaryButton()
                     .disabled(saving || model.isLoading)
             }
             .padding(12)
@@ -131,6 +138,7 @@ struct ItemFormView: View {
             LabeledContent(LocalizedStringKey(spec.label)) {
                 TextEditor(text: binding(spec.key))
                     .font(.system(.body, design: .monospaced))
+                    .editorBackground()
                     .frame(minHeight: 60)
             }
         } else {
@@ -148,6 +156,7 @@ struct ItemFormView: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     TextEditor(text: binding(spec.key))
                         .font(.system(.body, design: .monospaced))
+                        .editorBackground()
                         .frame(minHeight: spec.isPrimary ? 100 : 60)
                     if model.isEditing {
                         Text("Leave empty to keep the current value").font(.caption).foregroundStyle(.secondary)
@@ -179,6 +188,7 @@ struct ItemFormView: View {
         VStack(alignment: .leading, spacing: 4) {
             TextEditor(text: $model.envText)
                 .font(.system(.body, design: .monospaced))
+                .editorBackground()
                 .frame(minHeight: 160)
             HStack {
                 Text("One KEY=VALUE per line. Comments and `export` are fine.")
@@ -199,13 +209,14 @@ struct ItemFormView: View {
         VStack(alignment: .leading, spacing: 4) {
             TextEditor(text: binding("codes"))
                 .font(.system(.body, design: .monospaced))
+                .editorBackground()
                 .frame(minHeight: 160)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     let codes = model.parsedCodes
                     let used = codes.filter(\.used).count
                     if codes.isEmpty {
-                        Text("No codes found").foregroundStyle(.red)
+                        Text("No codes found").foregroundStyle(Palette.danger)
                     } else if used > 0 {
                         Text("\(codes.count) codes found · \(used) marked used")
                     } else {

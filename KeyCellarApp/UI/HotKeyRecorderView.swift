@@ -15,14 +15,14 @@ struct HotKeyRecorderView: View {
                     Button(recording ? "Press keys…" : manager.hotKey.displayString) {
                         recording ? stop() : start()
                     }
-                    .frame(minWidth: 110)
+                    .frame(minWidth: 110, alignment: .trailing)
                     if recording {
                         Button("Cancel") { stop() }
                     }
                 }
                 if manager.registrationFailed {
                     Label("Another app already uses this shortcut, so it does nothing here. Choose a different one.", systemImage: "exclamationmark.triangle")
-                        .font(.callout).foregroundStyle(.orange)
+                        .font(.callout).foregroundStyle(Palette.warning)
                 }
             }
         }

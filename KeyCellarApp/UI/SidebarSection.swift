@@ -6,7 +6,7 @@ import SwiftUI
 /// `Settings {}` scene) so Cmd+, and the menu bar extra land in one place,
 /// as in SignalBar.
 enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
-    case all, favorites, recent, expiring, trash, settings
+    case all, favorites, recent, rotation, trash, settings
 
     var id: Self { self }
 
@@ -17,7 +17,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .all: "All Items"
         case .favorites: "Favorites"
         case .recent: "Recently Used"
-        case .expiring: "Expiring Soon"
+        case .rotation: "Rotation"
         case .trash: "Trash"
         case .settings: "Settings"
         }
@@ -28,7 +28,7 @@ enum SidebarSection: String, CaseIterable, Identifiable, Hashable {
         case .all: "tray.full"
         case .favorites: "star"
         case .recent: "clock"
-        case .expiring: "exclamationmark.triangle"
+        case .rotation: "arrow.triangle.2.circlepath"
         case .trash: "trash"
         case .settings: "gearshape"
         }
@@ -42,15 +42,12 @@ enum SidebarSelection: Hashable {
     case project(String)
     case tag(String)
 
-    /// Days before expiry that count as "expiring soon".
-    static let expiringWindowDays = 14
-
     var scope: ItemQuery.Scope {
         switch self {
         case .section(.all), .section(.settings): .all
         case .section(.favorites): .favorites
         case .section(.recent): .recent
-        case .section(.expiring): .expiring(withinDays: Self.expiringWindowDays)
+        case .section(.rotation): .expiring(withinDays: RotationPlan.dueDays)
         case .section(.trash): .trash
         case .kind(let kind): .kind(kind)
         case .project(let id): .project(id)
@@ -60,6 +57,7 @@ enum SidebarSelection: Hashable {
 
     var isTrash: Bool { self == .section(.trash) }
     var isSettings: Bool { self == .section(.settings) }
+    var isRotation: Bool { self == .section(.rotation) }
 }
 
 extension SecretKind {
@@ -108,9 +106,9 @@ extension DeploymentEnvironment {
 
     var color: Color {
         switch self {
-        case .dev: .blue
-        case .staging: .orange
-        case .prod: .red
+        case .dev: Palette.textSoft
+        case .staging: Palette.warning
+        case .prod: Palette.danger
         }
     }
 }

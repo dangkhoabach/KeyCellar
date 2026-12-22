@@ -17,14 +17,15 @@ struct LockScreenView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.secondary)
+            // The app's own key, not an item's: nothing of the vault shows here.
+            ItemKey(itemId: "KeyCellar", height: 72, color: Palette.keyFill)
+                .padding(.bottom, 6)
             Text("KeyCellar")
-                .font(.title.bold())
+                .font(.system(size: 27, weight: .bold))
+                .foregroundStyle(Palette.text)
             if let since = session.lockedAt {
                 Text("Locked since \(since, format: .dateTime.hour().minute())")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.textMuted)
             }
             Button {
                 unlock()
@@ -33,19 +34,19 @@ struct LockScreenView: View {
                     .frame(minWidth: 200)
             }
             .keyboardShortcut(.defaultAction)
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
+            .controlSize(.extraLarge)
+            .primaryButton()
             .disabled(session.isUnlocking)
             if let error = session.lastUnlockError {
                 Text(error)
                     .font(.callout)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Palette.danger)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 360)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.background)
+        .background(Palette.window.ignoresSafeArea())
         .onAppear {
             // Fresh launch (never unlocked yet): prompt now if we are
             // frontmost, otherwise on the first activation.

@@ -46,16 +46,6 @@
         }
       }
     },
-    "· In Trash" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "· Trong Thùng rác"
-          }
-        }
-      }
-    },
     "“%@” is already in use." : {
       "localizations" : {
         "vi" : {
@@ -134,6 +124,24 @@
     },
     "%lld days" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -194,26 +202,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld giây"
-          }
-        }
-      }
-    },
-    "↩ copy" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "↩ sao chép"
-          }
-        }
-      }
-    },
-    "⌘↩ open" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "⌘↩ mở"
           }
         }
       }
@@ -975,16 +963,6 @@
         }
       }
     },
-    "Expiring Soon" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sắp hết hạn"
-          }
-        }
-      }
-    },
     "Export as .env…" : {
       "localizations" : {
         "vi" : {
@@ -1728,6 +1706,16 @@
         }
       }
     },
+    "Not chosen" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa chọn"
+          }
+        }
+      }
+    },
     "Not set" : {
       "localizations" : {
         "vi" : {
@@ -2222,16 +2210,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xoay vòng %@"
-          }
-        }
-      }
-    },
-    "Rotate %@…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xoay vòng %@…"
           }
         }
       }
@@ -2917,6 +2895,439 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thư viện"
+          }
+        }
+      }
+    },
+    "%lld due" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld đến hạn"
+          }
+        }
+      }
+    },
+    "Backed up today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sao lưu hôm nay"
+          }
+        }
+      }
+    },
+    "Clears from the clipboard after %lld s" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá khỏi clipboard sau %lld giây"
+          }
+        }
+      }
+    },
+    "Copying asks for Touch ID" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép cần Touch ID"
+          }
+        }
+      }
+    },
+    "Everything with an expiry date, for the next 90 days." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi mục có hạn, trong 90 ngày tới."
+          }
+        }
+      }
+    },
+    "Expires %@ · %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hết hạn %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Expires today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hết hạn hôm nay"
+          }
+        }
+      }
+    },
+    "Hidden" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang ẩn"
+          }
+        }
+      }
+    },
+    "In Trash" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trong Thùng rác"
+          }
+        }
+      }
+    },
+    "In use since %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng từ %@"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau đó"
+          }
+        }
+      }
+    },
+    "Next 90 days" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 ngày tới"
+          }
+        }
+      }
+    },
+    "No expiry date" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có hạn"
+          }
+        }
+      }
+    },
+    "Nothing to rotate this week" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuần này không có gì cần xoay vòng"
+          }
+        }
+      }
+    },
+    "Past the date" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã quá hạn"
+          }
+        }
+      }
+    },
+    "Reveal" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện"
+          }
+        }
+      }
+    },
+    "Rotate…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoay vòng…"
+          }
+        }
+      }
+    },
+    "Rotation" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoay vòng"
+          }
+        }
+      }
+    },
+    "Set a Date…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt hạn…"
+          }
+        }
+      }
+    },
+    "Show in the vault" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem trong kho"
+          }
+        }
+      }
+    },
+    "Sort and Filter" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sắp xếp và lọc"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay"
+          }
+        }
+      }
+    },
+    "copy" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sao chép"
+          }
+        }
+      }
+    },
+    "expired" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quá hạn"
+          }
+        }
+      }
+    },
+    "not used yet" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chưa dùng lần nào"
+          }
+        }
+      }
+    },
+    "open" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mở"
+          }
+        }
+      }
+    },
+    "today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hôm nay"
+          }
+        }
+      }
+    },
+    "tomorrow" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngày mai"
+          }
+        }
+      }
+    },
+    "%lld days left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days left"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "còn %lld ngày"
+          }
+        }
+      }
+    },
+    "%lld keys to rotate this week" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld key to rotate this week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld keys to rotate this week"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld khoá cần xoay vòng tuần này"
+          }
+        }
+      }
+    },
+    "Expired %lld days ago" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Expired %lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Expired %lld days ago"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quá hạn %lld ngày"
+          }
+        }
+      }
+    },
+    "in %lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld days"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "còn %lld ngày"
+          }
+        }
+      }
+    },
+    "Rotated %lld times" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rotated %lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rotated %lld times"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xoay vòng %lld lần"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "shouldTranslate" : false
+    },
+    "New Item of a Kind" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mục mới theo loại"
           }
         }
       }

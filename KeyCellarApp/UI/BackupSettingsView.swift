@@ -26,7 +26,7 @@ struct BackupSettingsView: View {
         Form {
             sections
         }
-        .formStyle(.grouped)
+        .cardForm()
         .sheet(item: $sheet) { sheet in
             Group {
                 switch sheet {
@@ -58,9 +58,9 @@ struct BackupSettingsView: View {
             LabeledContent("Last backup") {
                 if let date = backup.lastBackupAt {
                     Text(date, format: .relative(presentation: .named))
-                        .foregroundStyle(backup.isStale ? Color.orange : Color.secondary)
+                        .foregroundStyle(backup.isStale ? Palette.warning : Palette.textMuted)
                 } else {
-                    Text("Never").foregroundStyle(.orange)
+                    Text("Never").foregroundStyle(Palette.warning)
                 }
             }
             HStack {
@@ -71,36 +71,36 @@ struct BackupSettingsView: View {
             }
             .disabled(busy)
             Text("A backup holds every item, its history and the Trash, encrypted with a passphrase of your choosing. Because the vault is bound to this Mac's Secure Enclave, a backup is the only way to move or recover it.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Palette.textMuted)
         }
         Section("Scheduled Backups") {
-            Picker("Schedule", selection: $backup.schedule) {
+            RowPicker("Schedule", selection: $backup.schedule) {
                 Text("Off").tag(BackupManager.Schedule.off)
                 Text("Daily").tag(BackupManager.Schedule.daily)
                 Text("Weekly").tag(BackupManager.Schedule.weekly)
             }
             LabeledContent("Folder") {
                 HStack {
-                    Text(backup.folderName ?? "Not chosen").foregroundStyle(.secondary)
+                    (backup.folderName.map { Text(verbatim: $0) } ?? Text("Not chosen")).foregroundStyle(Palette.textMuted)
                     Button("Choose…") { backup.chooseFolder() }
                 }
             }
-            Picker("Keep the latest", selection: $backup.keepCount) {
+            RowPicker("Keep the latest", selection: $backup.keepCount) {
                 ForEach(BackupManager.keepChoices, id: \.self) { Text("\($0) backups").tag($0) }
             }
             LabeledContent("Passphrase for this session") {
                 HStack {
-                    Text(backup.hasSessionPassphrase ? "Set" : "Not set").foregroundStyle(.secondary)
+                    Text(backup.hasSessionPassphrase ? "Set" : "Not set").foregroundStyle(Palette.textMuted)
                     Button(backup.hasSessionPassphrase ? "Change…" : "Set…") { sheet = .sessionPassphrase }
                 }
             }
             Text("Scheduled backups run right after you unlock the vault, when a backup is due. The passphrase is kept only until the vault locks, so it has to be entered again each session.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Palette.textMuted)
         }
         if backup.lastMessage != nil || backup.lastError != nil {
             Section {
                 if let message = backup.lastMessage { Label(message, systemImage: "checkmark.circle") }
-                if let error = backup.lastError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                if let error = backup.lastError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.danger) }
             }
         }
     }
@@ -136,7 +136,7 @@ struct ImportSheet: View {
             .pickerStyle(.radioGroup)
             if replace {
                 Text("Everything currently in this vault, including the Trash, is deleted before the backup is loaded.")
-                    .font(.callout).foregroundStyle(.red)
+                    .font(.callout).foregroundStyle(Palette.danger)
             }
             SecureField("Passphrase", text: $passphrase)
             HStack {
@@ -146,6 +146,7 @@ struct ImportSheet: View {
                     replace ? confirmReplace = true : onConfirm(passphrase, .merge)
                 }
                 .keyboardShortcut(.defaultAction)
+                .primaryButton()
                 .disabled(passphrase.isEmpty)
             }
         }

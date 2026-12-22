@@ -95,6 +95,18 @@ final class ItemActions {
         rotating = (item, field)
     }
 
+    /// The Rotation page's button: the sheet for the item's main secret, or
+    /// where a kind has none to rotate, the form its values are replaced in.
+    func beginRotate(_ item: SecretItem) {
+        if item.kind == .recoveryCodes {
+            replaceCodes(item)
+        } else if let field = item.kind.template.primaryField {
+            beginRotate(item, field: field)
+        } else {
+            edit(item)
+        }
+    }
+
     func rotate(_ item: SecretItem, field: String, newValue: String) {
         let expiry = expiryPolicy().expiryDate(for: item.kind)
         run {

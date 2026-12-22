@@ -34,29 +34,30 @@ private struct MenuBarPanelContent: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(verbatim: "KeyCellar").font(.headline)
+                Text(verbatim: "KeyCellar").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.text)
                 Spacer()
-                Label(services.session.isLocked ? "Locked" : "Unlocked",
-                      systemImage: services.session.isLocked ? "lock.fill" : "lock.open")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                lockState
+                    .font(.system(size: 12, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.textMuted)
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
-            Divider()
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .padding(.bottom, services.session.isLocked ? 10 : 0)
             if services.session.isLocked {
                 // Opening the panel while locked asks for Touch ID right
                 // away, so a search is one click from the menu bar; the
                 // button is the retry.
                 HStack {
-                    Image(systemName: "lock.fill").foregroundStyle(.secondary)
-                    Text("Vault is locked")
+                    Image(systemName: "lock.fill").foregroundStyle(Palette.textMuted)
+                    Text("Vault is locked").foregroundStyle(Palette.text)
                     Spacer()
-                    Button("Unlock…") { unlock() }
+                    Button("Unlock…", systemImage: "touchid") { unlock() }
+                        .primaryButton()
                         .disabled(services.session.isUnlocking)
                 }
-                .padding(14)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 14)
                 // Only while the panel is on screen: it is kept after its
                 // first opening, and its content follows the vault even when
                 // closed, so an auto-lock would bring Touch ID up unasked.
@@ -71,35 +72,63 @@ private struct MenuBarPanelContent: View {
                                 onDismiss: { StatusBarController.shared.closePanel() })
                     .onAppear { model.search() }
             }
-            Divider()
+            Palette.line.frame(height: 1)
             footer
         }
         .fixedSize(horizontal: false, vertical: true)
+        .background(Palette.sidebar)
+        .tint(Palette.accent)
+    }
+
+    /// Locked, or how long until the vault locks by itself.
+    @ViewBuilder
+    private var lockState: some View {
+        let timeout = services.preferences.autoLock.idleTimeout
+        if services.session.isLocked {
+            Label("Locked", systemImage: "lock.fill")
+        } else if timeout == .never {
+            Label("Unlocked", systemImage: "lock.open")
+        } else {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let remaining = max(0, Double(timeout.rawValue) - services.idleMonitor.idleSeconds())
+                let _ = context.date
+                Label {
+                    Text(Duration.seconds(remaining), format: .time(pattern: .minuteSecond))
+                } icon: {
+                    Image(systemName: "lock.open")
+                }
+                .help("Auto-lock in \(Duration.seconds(remaining).formatted(.time(pattern: .minuteSecond)))")
+            }
+        }
     }
 
     private var footer: some View {
         HStack(spacing: 2) {
             footerButton("Show KeyCellar", systemImage: "macwindow") { WindowPresenter.showMainWindow() }
             if !services.session.isLocked {
+                footerButton("New Item", systemImage: "plus") {
+                    WindowPresenter.showMainWindow()
+                    services.actions.newItem()
+                }
                 footerButton("Lock Now", systemImage: "lock") { services.session.lock() }
             }
             footerButton("Settings…", systemImage: "gearshape") { WindowPresenter.showSettings() }
             Spacer()
             footerButton("Quit KeyCellar", systemImage: "power") { NSApp.terminate(nil) }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 
     private func footerButton(_ title: LocalizedStringKey, systemImage: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 13))
-                .frame(width: 28, height: 24)
+                .frame(width: 28, height: 28)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Palette.textSoft)
         .help(title)
         .accessibilityLabel(title)
     }

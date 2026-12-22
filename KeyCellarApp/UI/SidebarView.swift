@@ -4,8 +4,8 @@ import SwiftUI
 /// Library (smart lists and Trash), kinds, projects, tags, and Settings pinned
 /// under them as in the author's other apps. Styling ported from
 /// SignalBar's sidebar: unselected icons dimmed to `.secondary`, resizable
-/// column, focus reclaimed after every selection change (without it the
-/// selection pill renders in the inactive gray even though the window is key).
+/// column, focus reclaimed after every selection change so the arrow keys keep
+/// moving through the list.
 struct SidebarView: View {
     @Bindable var navigation: AppNavigationState
     let model: SidebarViewModel
@@ -37,8 +37,7 @@ struct SidebarView: View {
                 row(.section(.all), Text(SidebarSection.all.title), SidebarSection.all.systemImage, count: model.counts.all)
                 row(.section(.favorites), Text(SidebarSection.favorites.title), SidebarSection.favorites.systemImage, count: model.counts.favorites)
                 row(.section(.recent), Text(SidebarSection.recent.title), SidebarSection.recent.systemImage)
-                row(.section(.expiring), Text(SidebarSection.expiring.title), SidebarSection.expiring.systemImage,
-                    count: model.counts.expiring, badge: model.counts.expiring > 0)
+                row(.section(.rotation), Text(SidebarSection.rotation.title), SidebarSection.rotation.systemImage, due: model.counts.due)
                 row(.section(.trash), Text(SidebarSection.trash.title), SidebarSection.trash.systemImage, count: model.counts.trash)
             } header: {
                 Text("Library")
@@ -70,6 +69,8 @@ struct SidebarView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.sidebar.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             SidebarSettingsRow(isSelected: navigation.sidebarSelection == .section(.settings)) {
                 selection.wrappedValue = .section(.settings)
@@ -96,25 +97,28 @@ struct SidebarView: View {
     /// `title` is a `Text` so section names come through the catalog while
     /// project and tag names (user data) are shown verbatim.
     private func row(_ value: SidebarSelection, _ title: Text, _ symbol: String,
-                     count: Int? = nil, badge: Bool = false, tint: Color? = nil) -> some View {
+                     count: Int = 0, due: Int = 0, tint: Color? = nil) -> some View {
         let selected = navigation.sidebarSelection == value
         return Label {
             HStack {
                 title
+                    .fontWeight(selected ? .semibold : .regular)
+                    .foregroundStyle(selected ? Palette.text : Palette.textSoft)
                 Spacer()
-                if let count, count > 0 {
-                    Text(count, format: .number)
-                        .font(.caption)
-                        .foregroundStyle(badge && !selected ? Color.white : Color.secondary)
-                        .padding(.horizontal, badge ? 6 : 0)
-                        .background(badge && !selected ? Color.orange : Color.clear, in: Capsule())
+                if due > 0 {
+                    Text("\(due) due").font(.caption).fontWeight(.semibold).foregroundStyle(Palette.warning)
+                } else if count > 0 {
+                    Text(count, format: .number).font(.caption).foregroundStyle(Palette.textMuted)
                 }
             }
+            .monospacedDigit()
         } icon: {
             Image(systemName: symbol)
-                .foregroundStyle(selected ? Color.primary : (tint ?? Color.secondary))
+                .foregroundStyle(tint ?? (selected ? Palette.accent : Palette.textMuted))
         }
         .tag(value)
+        .listRowBackground(RowSelection(isSelected: selected))
+        .background(PlainTableSelection())
     }
 
     @ViewBuilder

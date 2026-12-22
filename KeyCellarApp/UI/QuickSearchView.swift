@@ -48,12 +48,13 @@ struct QuickSearchView: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Palette.textMuted)
                 TextField("Search secrets", text: $model.query)
                     .textFieldStyle(.plain)
-                    .font(.title3)
+                    .font(.system(size: 16))
+                    .foregroundStyle(Palette.text)
                     .focused($focused)
                     .onSubmit { if let item = model.selected { onCopy(item) } }
                     .onKeyPress(.downArrow) { model.moveSelection(1); return .handled }
@@ -66,12 +67,13 @@ struct QuickSearchView: View {
                     }
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            Divider()
+            .frame(height: 44)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(focused ? Palette.keyFill : Palette.edge))
             if model.results.isEmpty {
                 Text(model.query.isEmpty ? "No items yet" : "No matches")
-                    .foregroundStyle(.secondary)
-                    .padding(14)
+                    .foregroundStyle(Palette.textMuted)
+                    .padding(.vertical, 14)
             } else {
                 VStack(spacing: 2) {
                     ForEach(Array(model.results.enumerated()), id: \.element.id) { index, item in
@@ -81,40 +83,53 @@ struct QuickSearchView: View {
                             .onHover { if $0 { model.selectedIndex = index } }
                     }
                 }
-                .padding(6)
             }
-            Divider()
-            HStack {
-                Text("↩ copy").foregroundStyle(.secondary)
-                Text("⌘↩ open").foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                KeyCap(symbol: "↩")
+                Text("copy").padding(.trailing, 6)
+                KeyCap(symbol: "⌘↩")
+                Text("open")
                 Spacer()
-                Text("Touch ID on copy").foregroundStyle(.tertiary)
+                Text("Touch ID on copy")
             }
-            .font(.caption)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
+            .font(.system(size: 12))
+            .foregroundStyle(Palette.textMuted)
+            .padding(.horizontal, 4)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .onAppear { focused = true }
     }
 
     private func row(_ item: SecretItem, selected: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: item.kind.systemImage).frame(width: 22).foregroundStyle(selected ? .white : .secondary)
+        let detail = [item.service, item.username].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        return HStack(spacing: 11) {
+            ItemKey(itemId: item.id, height: 15, color: selected ? Palette.accent : Palette.textMuted)
             VStack(alignment: .leading, spacing: 1) {
-                Text(item.title).lineLimit(1)
-                Text([item.service, item.username].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption)
-                    .foregroundStyle(selected ? .white.opacity(0.85) : .secondary)
-                    .lineLimit(1)
+                Text(item.title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Palette.text).help(item.title)
+                // On the selected row the environment moves here: its chip and
+                // the Touch ID mark together left no room for the name.
+                let name = detail.isEmpty ? Text(item.kind.singularTitle) : Text(verbatim: detail)
+                Group {
+                    if selected, let environment = item.environment { Text("\(name) · \(Text(environment.title))") } else { name }
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.textMuted)
             }
-            Spacer()
-            if let env = item.environment {
-                Circle().fill(env.color).frame(width: 7, height: 7)
+            .lineLimit(1)
+            Spacer(minLength: 4)
+            if !selected { item.environment?.chip }
+            if selected {
+                Image(systemName: "touchid").font(.system(size: 16)).foregroundStyle(Palette.accent)
+                    .accessibilityLabel("Copy (Touch ID)")
+                KeyCap(symbol: "↩").accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(selected ? Color.accentColor : Color.clear, in: RoundedRectangle(cornerRadius: 6))
-        .foregroundStyle(selected ? .white : .primary)
+        .frame(height: 52)
+        .background(selected ? Palette.selection : .clear, in: RoundedRectangle(cornerRadius: 13))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onCopy(item) }
     }
 }

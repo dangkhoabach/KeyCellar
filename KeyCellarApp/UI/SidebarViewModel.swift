@@ -16,7 +16,8 @@ final class SidebarViewModel {
     private(set) var lastError: String?
 
     struct Counts: Equatable {
-        var all = 0, favorites = 0, expiring = 0, trash = 0
+        /// `due`: past its date or within `RotationPlan.dueDays`.
+        var all = 0, favorites = 0, due = 0, trash = 0
         var byKind: [SecretKind: Int] = [:]
         var byProject: [String: Int] = [:]
     }
@@ -58,12 +59,11 @@ final class SidebarViewModel {
 
     nonisolated private static func counts(_ db: Database) throws -> Counts {
         var counts = Counts()
-        let window = Date().addingTimeInterval(TimeInterval(SidebarSelection.expiringWindowDays) * 86_400)
         counts.trash = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM items WHERE deleted_at IS NOT NULL") ?? 0
         for row in try Row.fetchAll(db, sql: "SELECT kind, project_id, favorite, expires_at FROM items WHERE deleted_at IS NULL") {
             counts.all += 1
             if row["favorite"] as Bool { counts.favorites += 1 }
-            if let expires: Date = row["expires_at"], expires <= window { counts.expiring += 1 }
+            if let expires: Date = row["expires_at"], RotationPlan.daysLeft(until: expires) <= RotationPlan.dueDays { counts.due += 1 }
             if let kind = SecretKind(rawValue: row["kind"]) { counts.byKind[kind, default: 0] += 1 }
             if let projectId: String = row["project_id"] { counts.byProject[projectId, default: 0] += 1 }
         }

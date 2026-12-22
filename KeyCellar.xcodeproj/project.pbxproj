@@ -16,6 +16,7 @@
 		15B57A344D433ADA0F3946A3 /* ItemFormView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6831DCB8B5E3845217EF38BE /* ItemFormView.swift */; };
 		1D9A614E318590E34D93F926 /* ExpiryNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2214DBEE4ABE71A19370A14 /* ExpiryNotifier.swift */; };
 		1E95CE55D0CF974BDEC0A0DB /* ItemRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91D969A9D6D90301B49B4FC4 /* ItemRowView.swift */; };
+		2161A237A79C92504A74C4DF /* KeyShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B223F46D13315958DF8B71 /* KeyShape.swift */; };
 		26C1F403CDCA08F5B9BF91B0 /* ItemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EFEABF887823DF8FDCE44E /* ItemListView.swift */; };
 		2945E95008CFB6BE23A5FD2B /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 14B40660FE3E6A4CF3FBA2A0 /* Localizable.xcstrings */; };
 		2B6C19AF47C1AB376FF12D89 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B62766A8D8B7F13679BF983 /* ContentView.swift */; };
@@ -24,8 +25,10 @@
 		3F7527F346D629DCD5BA5EE4 /* HotKeyRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9697EDD48808F850D930B8 /* HotKeyRecorderView.swift */; };
 		4C9A6129C532ACF1CE6BAF56 /* AppNavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB75D813E02128A6775C2ED /* AppNavigationState.swift */; };
 		4FB71132453D741B13C834B1 /* NativeSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */; };
+		7D641336C9E3CDC77C06CC84 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D151486DEC14205F5CAE194 /* Palette.swift */; };
 		574AD3524C6608330F08BAC3 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD52A70C65E26CA3E54D56A /* AppServices.swift */; };
 		5816F7E3DC07CD5EAE850B66 /* RotateSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD20E1C622E4955E8708A442 /* RotateSheet.swift */; };
+		0B2E6AE13495E87F11FA470D /* RotationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7979BDDAF53807EEC5DA64 /* RotationView.swift */; };
 		5AE4FE789EB661D7B3FE1F60 /* ThemePreferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09C769998EAC25F6C043898D /* ThemePreferenceTests.swift */; };
 		197DD4A2A7C266D13A1EBA7A /* WindowAccessorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C27D3F6956FC25AE9613CE /* WindowAccessorTests.swift */; };
 		5B87C8E4606FD36C46212B46 /* WindowPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 618189BDC12611BE8159DD77 /* WindowPresenterTests.swift */; };
@@ -120,10 +123,12 @@
 		80A0B1807115EAA208202976 /* ClipboardServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardServiceTests.swift; sourceTree = "<group>"; };
 		81E55DC078EF3A8B79344716 /* ItemDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailViewModel.swift; sourceTree = "<group>"; };
 		8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSearchField.swift; sourceTree = "<group>"; };
+		2D151486DEC14205F5CAE194 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		8FB439F2B16E2F532CED247A /* AppDatabaseLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDatabaseLocation.swift; sourceTree = "<group>"; };
 		909D392D0BDD5A6480E860DC /* AppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocale.swift; sourceTree = "<group>"; };
 		90BBEDA0CA646A9E34103D26 /* SidebarViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarViewModel.swift; sourceTree = "<group>"; };
 		91D969A9D6D90301B49B4FC4 /* ItemRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemRowView.swift; sourceTree = "<group>"; };
+		93B223F46D13315958DF8B71 /* KeyShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyShape.swift; sourceTree = "<group>"; };
 		92C5A8624A58F581E856B10C /* PassphraseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassphraseSheet.swift; sourceTree = "<group>"; };
 		95E40F780713E9B23A0AAB35 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		962ADD29A9801786A0EB59FF /* StatusBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarView.swift; sourceTree = "<group>"; };
@@ -133,6 +138,7 @@
 		B51EF9ED593F2C1BF977DBF8 /* KeyCellarApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KeyCellarApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAA2C8D85C828AC84F12F2C3 /* ClipboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardService.swift; sourceTree = "<group>"; };
 		BD20E1C622E4955E8708A442 /* RotateSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotateSheet.swift; sourceTree = "<group>"; };
+		CE7979BDDAF53807EEC5DA64 /* RotationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationView.swift; sourceTree = "<group>"; };
 		BDDC65E01C09E061B34E516D /* WindowAccessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowAccessor.swift; sourceTree = "<group>"; };
 		BF5E6971F6296BD28616EF4B /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
 		CA593FD57BDE341E85FE933C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -188,14 +194,17 @@
 				D4EFEABF887823DF8FDCE44E /* ItemListView.swift */,
 				E7B9BC8E3F0B74E4ACB9C1C4 /* ItemListViewModel.swift */,
 				91D969A9D6D90301B49B4FC4 /* ItemRowView.swift */,
+				93B223F46D13315958DF8B71 /* KeyShape.swift */,
 				BF5E6971F6296BD28616EF4B /* LockScreenView.swift */,
 				2DB1CA300C5A1A00C6ADD38C /* MenuBarPanelView.swift */,
 				5A7363AA9474570C645695B8 /* StatusBarController.swift */,
 				8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */,
+				2D151486DEC14205F5CAE194 /* Palette.swift */,
 				92C5A8624A58F581E856B10C /* PassphraseSheet.swift */,
 				14860660D61A954FD27FBFB7 /* PasswordGeneratorView.swift */,
 				E7E361EC8D0B62896CC3D1B7 /* QuickSearchView.swift */,
 				BD20E1C622E4955E8708A442 /* RotateSheet.swift */,
+				CE7979BDDAF53807EEC5DA64 /* RotationView.swift */,
 				EA661F7409BAE724EEE2A942 /* SecretFieldRow.swift */,
 				F7E9AC352AB27EF76F3EEC02 /* SettingsView.swift */,
 				5A459D4E16FDA3B58DE2748D /* SidebarSection.swift */,
@@ -438,16 +447,19 @@
 				26C1F403CDCA08F5B9BF91B0 /* ItemListView.swift in Sources */,
 				8F44EE41DEB2181DDC38BEEB /* ItemListViewModel.swift in Sources */,
 				1E95CE55D0CF974BDEC0A0DB /* ItemRowView.swift in Sources */,
+				2161A237A79C92504A74C4DF /* KeyShape.swift in Sources */,
 				F9B18806BEE0D7783FB4877C /* LockScreenView.swift in Sources */,
 				1003A819D3AFDF511DA09E5C /* LoginItemManager.swift in Sources */,
 				A53D7AAEEDA3BDE1B247F597 /* MenuBarPanelView.swift in Sources */,
 				645A51EFD891CD57A46F8BBC /* StatusBarController.swift in Sources */,
 				4FB71132453D741B13C834B1 /* NativeSearchField.swift in Sources */,
+				7D641336C9E3CDC77C06CC84 /* Palette.swift in Sources */,
 				B5FC05276C4F9E5D384242C8 /* PassphraseSheet.swift in Sources */,
 				A8C39F5E812C70AD0BBF8FD9 /* PasswordGeneratorView.swift in Sources */,
 				71F8E6B33F3DFE609E531505 /* QuickSearchPanel.swift in Sources */,
 				90211956C692461319B0AB4D /* QuickSearchView.swift in Sources */,
 				5816F7E3DC07CD5EAE850B66 /* RotateSheet.swift in Sources */,
+				0B2E6AE13495E87F11FA470D /* RotationView.swift in Sources */,
 				89E2507C4FA30523BF3B9526 /* SampleData.swift in Sources */,
 				849B9AEADA6E34E0835755E6 /* SecretFieldRow.swift in Sources */,
 				392E19FD8BB56B19D0AD45CA /* SettingsView.swift in Sources */,
@@ -598,6 +610,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = KeyCellarApp/KeyCellarApp.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = KeyCellarApp/Info.plist;
@@ -676,6 +689,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = KeyCellarApp/KeyCellarApp.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				COMBINE_HIDPI_IMAGES = YES;

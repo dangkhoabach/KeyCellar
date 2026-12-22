@@ -101,7 +101,7 @@ final class AppServices {
         }
         expiryNotifier = ExpiryNotifier(items: items, settings: settings) { itemId in
             WindowPresenter.showMainWindow()
-            AppNavigationState.shared.sidebarSelection = .section(.expiring)
+            AppNavigationState.shared.sidebarSelection = .section(.rotation)
             AppNavigationState.shared.show(itemId: itemId)
         }
         let backup = BackupManager(vault: vault, settings: settings)

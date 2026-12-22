@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The strip under the detail column: when the vault will auto-lock, and how
-/// long a copied secret stays on the clipboard. Redraws once a
+/// The strip under the page: when the vault will auto-lock, how long a copied
+/// secret stays on the clipboard, and the last backup. Redraws once a
 /// second only while it has something to count down.
 struct StatusBarView: View {
     let preferences: AppPreferences
@@ -22,16 +22,25 @@ struct StatusBarView: View {
                 Spacer()
                 if backup.isStale {
                     Label(backup.lastBackupAt == nil ? "No backup yet" : "Last backup \(backup.daysSinceLastBackup ?? 0) days ago", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.warning)
+                } else {
+                    Label {
+                        let days = backup.daysSinceLastBackup ?? 0
+                        days == 0 ? Text("Backed up today") : Text("Last backup \(days) days ago")
+                    } icon: {
+                        Image(systemName: "checkmark").foregroundStyle(Palette.good)
+                    }
                 }
                 let _ = context.date
             }
-            .font(.caption)
+            .font(.system(size: 12))
             .monospacedDigit()
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(.bar)
+            .lineLimit(1)
+            .foregroundStyle(Palette.textMuted)
+            .padding(.horizontal, 18)
+            .frame(height: 34)
+            .background(Palette.window)
+            .overlay(alignment: .top) { Palette.line.frame(height: 1) }
         }
     }
 }

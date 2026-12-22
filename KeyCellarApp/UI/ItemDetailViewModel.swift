@@ -13,6 +13,8 @@ final class ItemDetailViewModel {
     private(set) var tags: [Tag] = []
     /// field → number of history slots (blobs with slot ≥ 1).
     private(set) var historyCounts: [String: Int] = [:]
+    /// field → when each stored version was put in, for the rotation bar.
+    private(set) var versionDates: [String: [Date]] = [:]
     /// Field keys present for this item, template order first, then any
     /// dynamic `env.*` keys alphabetically.
     private(set) var secretFields: [String] = []
@@ -70,6 +72,7 @@ final class ItemDetailViewModel {
         var counts: [String: Int] = [:]
         for blob in blobs where blob.slot >= 1 { counts[blob.field, default: 0] += 1 }
         historyCounts = counts
+        versionDates = Dictionary(grouping: blobs, by: \.field).mapValues { $0.map(\.createdAt) }
         let present = Set(blobs.map(\.field))
         let templated = kind?.template.secretFields.map(\.key).filter(present.contains) ?? []
         let dynamic = present.subtracting(templated).sorted()

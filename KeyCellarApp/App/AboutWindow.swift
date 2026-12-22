@@ -97,6 +97,8 @@ struct AboutView: View {
                 Link("Website", destination: AboutWindow.website)
                 Link(destination: AboutWindow.source) { Text(verbatim: "GitHub") }
             }
+            // A link keeps the system blue whatever the tint.
+            .foregroundStyle(Palette.accent)
             .padding(.top, 14)
         }
         .font(.callout)
@@ -105,5 +107,6 @@ struct AboutView: View {
         .padding(.top, 24)
         .padding(.bottom, 22)
         .frame(width: 320)
+        .background(Palette.window.ignoresSafeArea())
     }
 }

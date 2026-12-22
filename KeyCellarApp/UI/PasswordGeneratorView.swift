@@ -26,7 +26,7 @@ struct PasswordGeneratorView: View {
             let bits = PasswordGenerator.entropyBits(options)
             HStack {
                 ProgressView(value: min(bits, 128), total: 128)
-                    .tint(bits < 50 ? .red : (bits < 80 ? .orange : .green))
+                    .tint(bits < 50 ? Palette.danger : (bits < 80 ? Palette.warning : Palette.good))
                 Text("\(Int(bits)) bits").font(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
 
@@ -51,6 +51,7 @@ struct PasswordGeneratorView: View {
                 Spacer()
                 Button("Use Password") { onUse(generated) }
                     .keyboardShortcut(.defaultAction)
+                    .primaryButton()
                     .disabled(generated.isEmpty)
             }
         }

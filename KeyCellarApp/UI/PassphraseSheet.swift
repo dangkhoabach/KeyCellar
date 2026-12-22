@@ -43,20 +43,21 @@ struct PassphraseSheet: View {
                 let bits = Self.entropyBits(passphrase)
                 HStack {
                     ProgressView(value: min(bits, 100), total: 100)
-                        .tint(bits < 40 ? .red : (bits < 70 ? .orange : .green))
+                        .tint(bits < 40 ? Palette.danger : (bits < 70 ? Palette.warning : Palette.good))
                     Text("\(Int(bits)) bits").font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 }
                 Text("There is no way to recover a backup without this passphrase. Write it down somewhere safe that isn't this Mac.")
                     .font(.callout).foregroundStyle(.secondary)
             }
             if let problem, !passphrase.isEmpty {
-                Text(problem).font(.callout).foregroundStyle(.red)
+                Text(problem).font(.callout).foregroundStyle(Palette.danger)
             }
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel, action: onCancel).keyboardShortcut(.cancelAction)
                 Button("Continue") { onConfirm(passphrase) }
                     .keyboardShortcut(.defaultAction)
+                    .primaryButton()
                     .disabled(problem != nil)
             }
         }

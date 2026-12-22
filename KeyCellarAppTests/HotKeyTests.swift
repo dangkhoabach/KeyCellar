@@ -4,7 +4,7 @@ import KeyCellarCore
 import Testing
 @testable import KeyCellar
 
-@Suite struct HotKeyTests {
+@MainActor @Suite struct HotKeyTests {
     @Test func defaultIsOptionCommandS() {
         #expect(HotKey.default.displayString == "⌥⌘S")
     }

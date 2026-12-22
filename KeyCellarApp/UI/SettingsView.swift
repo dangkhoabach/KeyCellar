@@ -33,14 +33,23 @@ struct SettingsSectionList: View {
 
     var body: some View {
         List(SettingsSection.allCases, selection: Binding(get: { selection }, set: { if let s = $0 { selection = s } })) { section in
-            Label(section.title, systemImage: section.systemImage).tag(section)
+            let selected = selection == section
+            Label {
+                Text(section.title).fontWeight(selected ? .semibold : .regular)
+            } icon: {
+                Image(systemName: section.systemImage).foregroundStyle(selected ? Palette.accent : Palette.textMuted)
+            }
+            .padding(.vertical, 5)
+            .tag(section)
+            .listRowSeparator(.hidden)
+            .listRowBackground(RowSelection(isSelected: selected))
+            .background(PlainTableSelection())
         }
-        .navigationSplitViewColumnWidth(min: 260, ideal: 320)
+        .scrollContentBackground(.hidden)
     }
 }
 
-/// One `Form` per section, `.formStyle(.grouped)` like SignalBar's and
-/// MediaCatch's Settings pages.
+/// One `Form` per section, drawn as cards.
 struct SettingsView: View {
     let section: SettingsSection
     @Bindable var preferences: AppPreferences
@@ -66,7 +75,7 @@ struct SettingsView: View {
                 case .backup: EmptyView()
                 }
             }
-            .formStyle(.grouped)
+            .cardForm()
         }
     }
 
@@ -76,23 +85,23 @@ struct SettingsView: View {
             Toggle("Launch at login", isOn: Binding(get: { loginItemEnabled }, set: { setLoginItem($0) }))
             if loginItemNeedsApproval {
                 Text("Approve KeyCellar under System Settings › General › Login Items to finish enabling this.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(Palette.textMuted)
             }
             if let loginItemError {
-                Text(loginItemError).font(.callout).foregroundStyle(.red)
+                Text(loginItemError).font(.callout).foregroundStyle(Palette.danger)
             }
         }
         Section("Quick Search") {
             HotKeyRecorderView(manager: AppServices.shared.hotKeys)
             Text("Works from any app. Enter copies the first match, ⌘Enter opens it.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Palette.textMuted)
         }
     }
 
     @ViewBuilder
     private var security: some View {
         Section("Auto-Lock") {
-            Picker("Lock after inactivity", selection: $preferences.autoLock.idleTimeout) {
+            RowPicker("Lock after inactivity", selection: $preferences.autoLock.idleTimeout) {
                 Text("1 minute").tag(AutoLockPolicy.IdleTimeout.oneMinute)
                 Text("5 minutes").tag(AutoLockPolicy.IdleTimeout.fiveMinutes)
                 Text("15 minutes").tag(AutoLockPolicy.IdleTimeout.fifteenMinutes)
@@ -105,7 +114,7 @@ struct SettingsView: View {
         }
         Section("Default Expiry") {
             ForEach(SecretKind.allCases, id: \.self) { kind in
-                Picker(kind.title, selection: Binding(
+                RowPicker(kind.title, selection: Binding(
                     get: { preferences.expiry.ttl(for: kind) },
                     set: { preferences.expiry.ttlDays[kind] = $0 }
                 )) {
@@ -115,11 +124,11 @@ struct SettingsView: View {
                 }
             }
             Text("Applied when an item is created or rotated. Reminders arrive 14, 7 and 1 day before, and on the day.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Palette.textMuted)
             if notifier.authorizationStatus == .denied {
                 HStack {
                     Label("Notifications are turned off for KeyCellar, so reminders can't be shown.", systemImage: "bell.slash")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Palette.warning)
                     Spacer()
                     Button("Open System Settings") { ExpiryNotifier.openSystemNotificationSettings() }
                 }
@@ -127,31 +136,32 @@ struct SettingsView: View {
         }
         .task { await notifier.refreshAuthorizationStatus() }
         Section("Secrets") {
-            Picker("Clear clipboard after", selection: $preferences.clipboardSeconds) {
+            RowPicker("Clear clipboard after", selection: $preferences.clipboardSeconds) {
                 ForEach(AppPreferences.clipboardChoices, id: \.self) { Text("\($0) seconds").tag($0) }
             }
-            Picker("Hide revealed values after", selection: $preferences.revealSeconds) {
+            RowPicker("Hide revealed values after", selection: $preferences.revealSeconds) {
                 ForEach(AppPreferences.revealChoices, id: \.self) { Text("\($0) seconds").tag($0) }
             }
-            Picker("One Touch ID covers reveals for", selection: $preferences.authReuseSeconds) {
+            RowPicker("One Touch ID covers reveals for", selection: $preferences.authReuseSeconds) {
                 Text("Every reveal asks").tag(0)
                 ForEach(AppPreferences.authReuseChoices.filter { $0 > 0 }, id: \.self) { Text("\($0) seconds").tag($0) }
             }
             Text("Every reveal and copy goes through the Secure Enclave, which asks for Touch ID or your login password itself. This setting only decides how long one answer is reused.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Palette.textMuted)
         }
     }
 
     @ViewBuilder
     private var appearance: some View {
         Section("Appearance") {
-            Picker("Theme", selection: $themePreferenceRaw) {
+            RowPicker("Theme", selection: $themePreferenceRaw) {
                 ForEach(ThemePreference.allCases) { theme in
                     Text(theme.label).tag(theme.rawValue)
                 }
             }
             .pickerStyle(.segmented)
-            Picker("Language", selection: Binding(
+            .tint(Palette.control)
+            RowPicker("Language", selection: Binding(
                 get: { AppLocale(rawValue: languageRaw) ?? .systemDefault },
                 set: { languageRaw = $0.rawValue }
             )) {
@@ -159,6 +169,7 @@ struct SettingsView: View {
                 Text("EN").tag(AppLocale.en)
             }
             .pickerStyle(.segmented)
+            .tint(Palette.control)
         }
     }
 

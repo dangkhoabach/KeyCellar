@@ -46,7 +46,7 @@ final class QuickSearchPanel: NSPanel, NSWindowDelegate {
         })
         // preferredContentSize: the panel follows the SwiftUI content as the
         // result list grows and shrinks.
-        let host = NSHostingController(rootView: view.frame(width: 560))
+        let host = NSHostingController(rootView: view.frame(width: 560).background(Palette.sidebar.ignoresSafeArea()))
         host.sizingOptions = [.preferredContentSize]
         contentViewController = host
     }
