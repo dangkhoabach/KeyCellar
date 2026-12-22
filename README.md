@@ -40,9 +40,12 @@ The output lists exactly two entitlements, `com.apple.security.app-sandbox` and
 - Six kinds of item: API keys (any token), logins, SSH keys, `.env` sets, secure notes and
   2FA recovery codes, with projects, tags, favourites and environments. Search runs over
   metadata only, so it never needs Touch ID.
+- Every item has a key shape of its own, drawn from its random id and never from the secret,
+  so it is recognised before its name is read.
 - Reveal and copy through Touch ID. Values hide again after 30 seconds and the clipboard is
   cleared after 45 (both configurable).
-- Rotation keeps the five previous values; expiry reminders arrive 14, 7, 1 and 0 days ahead.
+- The Rotation page shows what expires in the next 90 days and what is overdue. Rotating keeps
+  the five previous values; expiry reminders arrive 14, 7, 1 and 0 days ahead.
 - Recovery codes: copy the next unused one, tick codes off without Touch ID, see how many are
   left.
 - Auto-lock on idle, sleep, screen lock or hide. Quick search from the menu bar or a global
@@ -50,6 +53,8 @@ The output lists exactly two entitlements, `com.apple.security.app-sandbox` and
 - Encrypted backups (PBKDF2 with 600,000 iterations, then AES-256-GCM), import by merge or
   replace, scheduled backups to a folder of your choice. `.env` import and export.
 - English and Vietnamese, light and dark appearance.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/rotation-dark.webp"><img src="docs/screenshots/rotation-light.webp" alt="The Rotation page: the next 90 days on an axis, then a row for every item"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quicksearch-dark.webp"><img src="docs/screenshots/quicksearch-light.webp" alt="Quick search" width="560"></picture>
 
@@ -62,7 +67,7 @@ download for Apple silicon and one for Intel.
 ## Install
 
 Download the latest version from
-[apps.dangkhoabach.vn/dkb-secret](https://apps.dangkhoabach.vn/dkb-secret).
+[apps.dangkhoabach.vn/keycellar](https://apps.dangkhoabach.vn/keycellar).
 
 - The app is signed with a self-signed certificate, not an Apple Developer ID, so macOS
   blocks the first launch. Open it once from
@@ -107,8 +112,8 @@ for development. None of these exist in Release.
 Tests:
 
 ```zsh
-cd KeyCellarCore && swift test   # 95 tests
-xcodebuild test -project KeyCellar.xcodeproj -scheme KeyCellarApp -destination 'platform=macOS'   # 39 tests
+cd KeyCellarCore && swift test   # 103 tests
+xcodebuild test -project KeyCellar.xcodeproj -scheme KeyCellarApp -destination 'platform=macOS'   # 51 tests
 ```
 
 Releases are built, verified and packaged locally: see [docs/release.md](docs/release.md).
