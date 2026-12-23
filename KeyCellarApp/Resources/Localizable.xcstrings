@@ -693,16 +693,6 @@
         }
       }
     },
-    "Decrypting current values…" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đang giải mã giá trị hiện tại…"
-          }
-        }
-      }
-    },
     "Default Expiry" : {
       "localizations" : {
         "vi" : {
@@ -1382,6 +1372,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sáng"
+          }
+        }
+      }
+    },
+    "Loading" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải"
           }
         }
       }

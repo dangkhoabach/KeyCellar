@@ -81,7 +81,7 @@ struct ItemFormView: View {
                 }
                 Section(kind == .envSet ? "Variables" : "Secrets") {
                     if kind == .envSet {
-                        envEditor
+                        envEditor.disabled(model.isLoading)
                     }
                     ForEach(kind.template.secretFields, id: \.key) { spec in
                         secretField(spec)
@@ -106,10 +106,6 @@ struct ItemFormView: View {
             }
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)
-            .disabled(model.isLoading)
-            .overlay {
-                if model.isLoading { ProgressView("Decrypting current values…") }
-            }
 
             Divider()
             HStack {
@@ -150,7 +146,7 @@ struct ItemFormView: View {
     private func secretField(_ spec: FieldSpec) -> some View {
         let prompt = model.isEditing ? Text("Leave empty to keep the current value") : Text("")
         if spec.key == "codes" {
-            recoveryCodesEditor
+            recoveryCodesEditor.disabled(model.isLoading)
         } else if spec.isMultiline {
             LabeledContent(LocalizedStringKey(spec.label)) {
                 VStack(alignment: .trailing, spacing: 2) {
@@ -190,6 +186,7 @@ struct ItemFormView: View {
                 .font(.system(.body, design: .monospaced))
                 .editorBackground()
                 .frame(minHeight: 160)
+                .overlay(alignment: .top) { valuesSkeleton }
             HStack {
                 Text("One KEY=VALUE per line. Comments and `export` are fine.")
                 Spacer()
@@ -203,6 +200,24 @@ struct ItemFormView: View {
         }
     }
 
+    /// Over an editor whose current values are being decrypted, which can wait
+    /// for Touch ID. The lines are the same for every item: neither their
+    /// number nor their widths say anything about what is stored.
+    @ViewBuilder
+    private var valuesSkeleton: some View {
+        if model.isLoading {
+            VStack(alignment: .leading, spacing: 7) {
+                ForEach(0..<6, id: \.self) { index in
+                    SkeletonBlock(width: 340 * SkeletonBlock.fraction(index), height: 9)
+                }
+            }
+            .padding(.horizontal, 5)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .skeleton()
+        }
+    }
+
     /// Paste, type or import the set; the line under it counts what the
     /// parser found, so a heading taken for a code shows before saving.
     private var recoveryCodesEditor: some View {
@@ -211,11 +226,14 @@ struct ItemFormView: View {
                 .font(.system(.body, design: .monospaced))
                 .editorBackground()
                 .frame(minHeight: 160)
+                .overlay(alignment: .top) { valuesSkeleton }
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     let codes = model.parsedCodes
                     let used = codes.filter(\.used).count
-                    if codes.isEmpty {
+                    if model.isLoading {
+                        SkeletonBlock(width: 90, height: 9).skeleton().accessibilityHidden(true)
+                    } else if codes.isEmpty {
                         Text("No codes found").foregroundStyle(Palette.danger)
                     } else if used > 0 {
                         Text("\(codes.count) codes found · \(used) marked used")

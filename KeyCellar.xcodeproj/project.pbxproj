@@ -25,6 +25,7 @@
 		3F7527F346D629DCD5BA5EE4 /* HotKeyRecorderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC9697EDD48808F850D930B8 /* HotKeyRecorderView.swift */; };
 		4C9A6129C532ACF1CE6BAF56 /* AppNavigationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB75D813E02128A6775C2ED /* AppNavigationState.swift */; };
 		4FB71132453D741B13C834B1 /* NativeSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */; };
+		5C3E9A1704D24F6B8E21C7A1 /* Skeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3E9A1704D24F6B8E21C7A2 /* Skeleton.swift */; };
 		7D641336C9E3CDC77C06CC84 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D151486DEC14205F5CAE194 /* Palette.swift */; };
 		574AD3524C6608330F08BAC3 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DD52A70C65E26CA3E54D56A /* AppServices.swift */; };
 		5816F7E3DC07CD5EAE850B66 /* RotateSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD20E1C622E4955E8708A442 /* RotateSheet.swift */; };
@@ -123,6 +124,7 @@
 		80A0B1807115EAA208202976 /* ClipboardServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardServiceTests.swift; sourceTree = "<group>"; };
 		81E55DC078EF3A8B79344716 /* ItemDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailViewModel.swift; sourceTree = "<group>"; };
 		8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSearchField.swift; sourceTree = "<group>"; };
+		5C3E9A1704D24F6B8E21C7A2 /* Skeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Skeleton.swift; sourceTree = "<group>"; };
 		2D151486DEC14205F5CAE194 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		8FB439F2B16E2F532CED247A /* AppDatabaseLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDatabaseLocation.swift; sourceTree = "<group>"; };
 		909D392D0BDD5A6480E860DC /* AppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocale.swift; sourceTree = "<group>"; };
@@ -199,6 +201,7 @@
 				2DB1CA300C5A1A00C6ADD38C /* MenuBarPanelView.swift */,
 				5A7363AA9474570C645695B8 /* StatusBarController.swift */,
 				8990AC807C7D5792EF0CE8B5 /* NativeSearchField.swift */,
+				5C3E9A1704D24F6B8E21C7A2 /* Skeleton.swift */,
 				2D151486DEC14205F5CAE194 /* Palette.swift */,
 				92C5A8624A58F581E856B10C /* PassphraseSheet.swift */,
 				14860660D61A954FD27FBFB7 /* PasswordGeneratorView.swift */,
@@ -453,6 +456,7 @@
 				A53D7AAEEDA3BDE1B247F597 /* MenuBarPanelView.swift in Sources */,
 				645A51EFD891CD57A46F8BBC /* StatusBarController.swift in Sources */,
 				4FB71132453D741B13C834B1 /* NativeSearchField.swift in Sources */,
+				5C3E9A1704D24F6B8E21C7A1 /* Skeleton.swift in Sources */,
 				7D641336C9E3CDC77C06CC84 /* Palette.swift in Sources */,
 				B5FC05276C4F9E5D384242C8 /* PassphraseSheet.swift in Sources */,
 				A8C39F5E812C70AD0BBF8FD9 /* PasswordGeneratorView.swift in Sources */,

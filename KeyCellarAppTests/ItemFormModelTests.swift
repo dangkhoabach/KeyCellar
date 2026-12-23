@@ -113,6 +113,61 @@ import Testing
         #expect(try await env.vault.reveal(itemId: item.id, field: "env.RESEND_API_KEY").string == "re_2")
     }
 
+    /// Opens only once let through, as the enclave does while Touch ID waits.
+    private final class GatedSealer: SecretSealing, @unchecked Sendable {
+        let software = SoftwareSealer()
+        let gate = AsyncStream<Bool>.makeStream()
+
+        func seal(_ plaintext: Data, info: Data) throws -> SealedSecret { try software.seal(plaintext, info: info) }
+        func open(_ sealed: SealedSecret, info: Data) async throws -> Data {
+            for await granted in gate.stream {
+                guard granted else { throw CancellationError() }
+                return try software.open(sealed, info: info)
+            }
+            throw CancellationError()
+        }
+        func beginAuthenticationSession() {}
+        func endAuthenticationSession() {}
+    }
+
+    /// The skeleton stands in for values being decrypted into an empty editor,
+    /// never for something the form already shows.
+    @Test(arguments: [true, false])
+    func loadingCoversOnlyValuesBeingDecrypted(granted: Bool) async throws {
+        let sealer = GatedSealer()
+        let database = try AppDatabase.inMemory()
+        let vault = SecretVault(database: database, sealer: sealer)
+        let items = ItemRepository(dbQueue: database.dbQueue)
+        func form(_ mode: ItemFormModel.Mode) -> ItemFormModel {
+            ItemFormModel(mode: mode, vault: vault, items: items, projects: ProjectRepository(dbQueue: database.dbQueue))
+        }
+        let env = SecretItem(kind: .envSet, title: "env")
+        try await vault.create(env, secrets: ["env.PORT": SecretBytes("3000")])
+        let codes = SecretItem(kind: .recoveryCodes, title: "codes")
+        try await vault.create(codes, secrets: ["codes": SecretBytes("aaaa-1111")])
+        let login = SecretItem(kind: .login, title: "login")
+        try await vault.create(login, secrets: ["password": SecretBytes("hunter2")])
+
+        for item in [env, codes] {
+            let edit = form(.edit(item))
+            let loading = Task { await edit.loadForEditing() }
+            while !edit.isLoading { await Task.yield() }
+            #expect(edit.envText.isEmpty && edit.values["codes"] == nil)
+            sealer.gate.continuation.yield(granted)
+            await loading.value
+            #expect(!edit.isLoading, "also after a cancelled prompt")
+            #expect((edit.saveError == nil) == granted)
+        }
+
+        // Nothing to decrypt: these return without going to the sealer.
+        let replace = form(.edit(codes))
+        replace.replacingCodes = true
+        for untouched in [form(.create(kind: .envSet)), form(.edit(login)), replace] {
+            await untouched.loadForEditing()
+            #expect(!untouched.isLoading)
+        }
+    }
+
     // MARK: Recovery codes (fixtures are made up)
 
     private func createCodes(_ env: Env, _ text: String) async throws -> SecretItem {
