@@ -13,6 +13,11 @@ final class ItemListViewModel {
     var sort: ItemQuery.Sort = .title { didSet { restart() } }
     var environmentFilter: DeploymentEnvironment? { didSet { restart() } }
     private(set) var items: [SecretItem] = []
+    /// No items because the first read is not back yet: a vault must not be
+    /// called empty, not even for the one frame drawn before it is.
+    var isAwaitingItems: Bool { !hasRead && items.isEmpty }
+
+    private var hasRead = false
 
     private var scope: ItemQuery.Scope = .all
     private let repository: ItemRepository
@@ -26,6 +31,7 @@ final class ItemListViewModel {
 
     func show(_ selection: SidebarSelection) {
         scope = selection.scope
+        hasRead = false
         restart()
     }
 
@@ -41,6 +47,7 @@ final class ItemListViewModel {
                 for try await items in observation.values(in: dbQueue) {
                     guard let self else { return }
                     self.items = filter.map { env in items.filter { $0.environment == env } } ?? items
+                    hasRead = true
                 }
             } catch {}
         }

@@ -49,6 +49,7 @@ struct RotationView: View {
                 .padding(.horizontal, 22)
                 .padding(.top, 8)
                 .padding(.bottom, 22)
+                .opacity(model.isAwaitingItems ? 0 : 1)
             }
             // A reminder's click lands here with its item selected.
             .onChange(of: navigation.selectedItemId, initial: true) { _, id in

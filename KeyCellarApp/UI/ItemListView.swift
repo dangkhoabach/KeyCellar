@@ -11,7 +11,7 @@ struct ItemListView: View {
     var body: some View {
         Group {
             if model.items.isEmpty {
-                emptyState
+                emptyState.opacity(model.isAwaitingItems ? 0 : 1)
             } else {
                 List(model.items, selection: $navigation.selectedItemIds) { item in
                     let selected = navigation.selectedItemIds.contains(item.id)
