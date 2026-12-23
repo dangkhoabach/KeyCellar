@@ -1,6 +1,8 @@
-// Renders the app icon set from code: on the near-black rounded square all
-// of the author's apps share, a key, in one gradient, so the project needs
-// no design tool to produce KeyCellarApp/Resources/Assets.xcassets/AppIcon.appiconset.
+// Renders the app icon set from code, so the project needs no design tool to produce
+// KeyCellarApp/Resources/Assets.xcassets/AppIcon.appiconset.
+//
+// The icon is a rounded square in the app's colour with two layers on it: behind, see-through, the vault of a cellar, one arch inside another;
+// in front, solid, the key in front of it. All of the author's apps are built this way.
 //
 // Run once (or whenever the look changes):
 //   swift scripts/generate-app-icon.swift
@@ -10,51 +12,91 @@ let root = URL(fileURLWithPath: CommandLine.arguments.first!).deletingLastPathCo
 let iconset = root.appendingPathComponent("KeyCellarApp/Resources/Assets.xcassets/AppIcon.appiconset")
 try FileManager.default.createDirectory(at: iconset, withIntermediateDirectories: true)
 
-func color(_ hex: UInt32) -> NSColor {
-    NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+let tileTop: UInt32 = 0xFDE64B, tileBottom: UInt32 = 0xEAB308, ink: UInt32 = 0x231C04
+/// A light glyph on a deep tile, or a dark glyph on a bright one. The layer behind and the shadow follow from it.
+let inkIsLight = false
+
+func color(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
+    CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
 
-/// A stroked path through `points`, with round ends and corners.
-func line(_ points: [NSPoint], width: CGFloat = 44) -> NSBezierPath {
-    let path = NSBezierPath()
-    path.lineWidth = width
-    path.lineCapStyle = .round
-    path.lineJoinStyle = .round
-    path.move(to: points[0])
-    points.dropFirst().forEach { path.line(to: $0) }
-    return path
+func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+
+/// A rectangle with round corners.
+func bar(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ radius: CGFloat) -> CGPath {
+    CGPath(roundedRect: CGRect(x: x, y: y, width: width, height: height), cornerWidth: radius, cornerHeight: radius, transform: nil)
 }
 
-/// Drawn on a 1024-point canvas; every size is scaled down from it.
-func drawIcon() {
-    // macOS icon grid: the squircle occupies ~80% of the canvas.
-    color(0x121214).setFill()
-    NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 185, yRadius: 185).fill()
+/// A stroked line through `points`, with round ends and corners.
+func line(_ c: CGContext, _ points: [CGPoint], _ width: CGFloat) {
+    c.setLineWidth(width); c.setLineCap(.round); c.setLineJoin(.round)
+    c.addLines(between: points); c.strokePath()
+}
 
-    // An upright key: ring, shaft and two teeth, then turned 45 degrees.
-    let ring = NSBezierPath(ovalIn: NSRect(x: 512 - 118, y: 700 - 118, width: 236, height: 236))
-    ring.lineWidth = 52
-    let strokes = [ring,
-                   line([NSPoint(x: 512, y: 582), NSPoint(x: 512, y: 240)], width: 52),
-                   line([NSPoint(x: 512, y: 300), NSPoint(x: 600, y: 300)], width: 52),
-                   line([NSPoint(x: 512, y: 400), NSPoint(x: 580, y: 400)], width: 52)]
-    let turn = NSAffineTransform()
-    turn.translateX(by: 512, yBy: 512)
-    turn.rotate(byDegrees: -45)
-    turn.translateX(by: -512, yBy: -512)
-    strokes.forEach { $0.transform(using: turn as AffineTransform) }
+/// A gradient from the top of the tile to its bottom. Each stop is a place between 0 and 1 and a colour.
+func shade(_ c: CGContext, _ stops: [(CGFloat, CGColor)]) {
+    let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: stops.map { $0.1 } as CFArray, locations: stops.map { $0.0 })!
+    c.drawLinearGradient(gradient, start: p(0, 100), end: p(0, 924), options: [])
+}
 
-    // All of it white in a layer, then tinted with one gradient.
-    NSGraphicsContext.saveGraphicsState()
-    let context = NSGraphicsContext.current!.cgContext
-    context.beginTransparencyLayer(auxiliaryInfo: nil)
-    NSColor.white.setStroke()
-    NSColor.white.setFill()
-    strokes.forEach { $0.stroke() }
-    NSGraphicsContext.current!.compositingOperation = .sourceIn
-    NSGradient(colors: [color(0xFEF08A), color(0xEAB308)])!.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024), angle: -90)
-    context.endTransparencyLayer()
-    NSGraphicsContext.restoreGraphicsState()
+/// The layer behind: the vault of a cellar, one arch inside another.
+func drawBack(_ c: CGContext) {
+    // An arch is a square with a circle on top, filled as one shape.
+    c.saveGState(); c.setAlpha(0.5)
+    c.addRect(CGRect(x: 252, y: 512, width: 520, height: 260)); c.addEllipse(in: CGRect(x: 252, y: 252, width: 520, height: 520)); c.fillPath()
+    c.restoreGState()
+    c.addRect(CGRect(x: 346, y: 516, width: 332, height: 256)); c.addEllipse(in: CGRect(x: 346, y: 350, width: 332, height: 332)); c.fillPath()
+}
+
+/// The layer in front: the key in front of it.
+func drawFront(_ c: CGContext) {
+    c.setLineWidth(56); c.strokeEllipse(in: CGRect(x: 512, y: 312, width: 184, height: 184))
+    line(c, [p(538, 470), p(360, 648)], 56)
+    line(c, [p(442, 566), p(492, 616)], 50)
+    line(c, [p(374, 634), p(424, 684)], 50)
+}
+
+/// Drawn on a 1024-point canvas with y pointing down; every size is scaled down from it.
+/// A shadow is measured in pixels, not in points of the canvas, so it takes `scale`.
+func drawIcon(_ c: CGContext, scale: CGFloat) {
+    // macOS icon grid: the rounded square occupies about 80% of the canvas.
+    let tile = bar(100, 100, 824, 824, 185)
+    c.saveGState()
+    c.setShadow(offset: CGSize(width: 0, height: -22 * scale), blur: 40 * scale, color: color(0x000000, 0.3))
+    c.addPath(tile); c.setFillColor(color(tileBottom)); c.fillPath()
+    c.restoreGState()
+
+    c.saveGState()
+    c.addPath(tile); c.clip()
+    shade(c, [(0, color(tileTop)), (1, color(tileBottom))])
+    shade(c, [(0, color(0xFFFFFF, 0.26)), (0.5, color(0xFFFFFF, 0)), (1, color(0xFFFFFF, 0))])
+    c.restoreGState()
+
+    // A light rim at the top edge and a dark one at the bottom.
+    c.saveGState()
+    c.addPath(bar(102, 102, 820, 820, 183)); c.setLineWidth(4); c.replacePathWithStrokedPath(); c.clip()
+    shade(c, [(0, color(0xFFFFFF, 0.6)), (0.35, color(0xFFFFFF, 0)), (1, color(0x000000, 0.16))])
+    c.restoreGState()
+
+    c.saveGState()
+    c.setAlpha(inkIsLight ? 0.4 : 0.24)
+    c.beginTransparencyLayer(auxiliaryInfo: nil)
+    c.setFillColor(color(ink)); c.setStrokeColor(color(ink))
+    drawBack(c)
+    c.endTransparencyLayer()
+    c.restoreGState()
+
+    c.saveGState()
+    if inkIsLight {
+        c.setShadow(offset: CGSize(width: 0, height: -10 * scale), blur: 24 * scale, color: color(tileBottom, 0.55))
+    } else {
+        c.setShadow(offset: CGSize(width: 0, height: -6 * scale), blur: 16 * scale, color: color(0xFFFFFF, 0.35))
+    }
+    c.beginTransparencyLayer(auxiliaryInfo: nil)
+    c.setFillColor(color(ink)); c.setStrokeColor(color(ink))
+    drawFront(c)
+    c.endTransparencyLayer()
+    c.restoreGState()
 }
 
 // Contents.json already lists these file names, so only the pictures are written.
@@ -62,15 +104,13 @@ for (points, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), 
     let pixels = points * scale
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8,
                                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
-    NSGraphicsContext.saveGraphicsState()
-    let context = NSGraphicsContext(bitmapImageRep: rep)!
-    context.imageInterpolation = .high
-    NSGraphicsContext.current = context
-    let transform = NSAffineTransform()
-    transform.scale(by: CGFloat(pixels) / 1024)
-    transform.concat()
-    drawIcon()
-    NSGraphicsContext.restoreGraphicsState()
+    let context = NSGraphicsContext(bitmapImageRep: rep)!.cgContext
+    context.interpolationQuality = .high
+    // The canvas is 1024 points with y pointing down, as the numbers above are written.
+    let factor = CGFloat(pixels) / 1024
+    context.translateBy(x: 0, y: CGFloat(pixels))
+    context.scaleBy(x: factor, y: -factor)
+    drawIcon(context, scale: factor)
     let name = "icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png"
     try rep.representation(using: .png, properties: [:])!.write(to: iconset.appendingPathComponent(name))
 }
