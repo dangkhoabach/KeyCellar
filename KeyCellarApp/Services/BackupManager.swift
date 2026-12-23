@@ -39,6 +39,9 @@ final class BackupManager {
     private(set) var folderName: String?
     private(set) var lastMessage: String?
     private(set) var lastError: String?
+    /// An export, import or scheduled backup is under way: the passphrase is
+    /// slow to turn into a key on purpose, and every secret is decrypted.
+    private(set) var isWorking = false
     /// The scheduled backups' passphrase for this unlocked session.
     private(set) var hasSessionPassphrase = false
     private var sessionPassphrase: SecretBytes?
@@ -80,6 +83,8 @@ final class BackupManager {
         panel.nameFieldStringValue = Self.fileName(for: Date())
         panel.allowedContentTypes = [Self.fileType]
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        beginWork()
+        defer { isWorking = false }
         do {
             let data = try await VaultBackup.export(vault: vault, passphrase: passphrase)
             try data.write(to: url, options: .atomic)
@@ -109,6 +114,8 @@ final class BackupManager {
     }
 
     func importFile(_ url: URL, passphrase: String, mode: BackupMode) async {
+        beginWork()
+        defer { isWorking = false }
         do {
             let summary = try await VaultBackup.import(try Data(contentsOf: url), passphrase: passphrase, mode: mode, into: vault)
             lastMessage = String(localized: "Imported \(summary.imported) items, skipped \(summary.skipped) that were newer here.", bundle: AppLocale.bundle)
@@ -159,6 +166,8 @@ final class BackupManager {
             return
         }
         defer { folder.url.stopAccessingSecurityScopedResource() }
+        beginWork()
+        defer { isWorking = false }
         do {
             let data = try await VaultBackup.export(vault: vault, passphrase: passphrase.string)
             let file = folder.url.appendingPathComponent(Self.fileName(for: now))
@@ -173,6 +182,13 @@ final class BackupManager {
     }
 
     // MARK: Helpers
+
+    /// The last run's result does not stay next to the one under way.
+    private func beginWork() {
+        isWorking = true
+        lastMessage = nil
+        lastError = nil
+    }
 
     nonisolated static func fileName(for date: Date) -> String {
         let formatter = DateFormatter()

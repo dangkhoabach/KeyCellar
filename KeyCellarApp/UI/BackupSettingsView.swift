@@ -20,7 +20,6 @@ struct BackupSettingsView: View {
     }
 
     @State private var sheet: Sheet?
-    @State private var busy = false
 
     var body: some View {
         Form {
@@ -33,18 +32,18 @@ struct BackupSettingsView: View {
                 case .exportPassphrase:
                     PassphraseSheet(purpose: .create(title: "Choose a passphrase for this backup")) { passphrase in
                         self.sheet = nil
-                        run { await backup.exportNow(passphrase: passphrase) }
+                        Task { await backup.exportNow(passphrase: passphrase) }
                     } onCancel: { self.sheet = nil }
                 case .sessionPassphrase:
                     PassphraseSheet(purpose: .create(title: "Passphrase for scheduled backups")) { passphrase in
                         backup.setSessionPassphrase(passphrase)
                         self.sheet = nil
-                        run { await backup.runScheduledBackupIfDue() }
+                        Task { await backup.runScheduledBackupIfDue() }
                     } onCancel: { self.sheet = nil }
                 case .importFile(let url, let header):
                     ImportSheet(header: header) { passphrase, mode in
                         self.sheet = nil
-                        run { await backup.importFile(url, passphrase: passphrase, mode: mode) }
+                        Task { await backup.importFile(url, passphrase: passphrase, mode: mode) }
                     } onCancel: { self.sheet = nil }
                 }
             }
@@ -68,8 +67,11 @@ struct BackupSettingsView: View {
                 Button("Import…") {
                     if let picked = backup.pickImportFile() { sheet = .importFile(picked.url, picked.header) }
                 }
+                if backup.isWorking {
+                    ProgressView().controlSize(.small).accessibilityLabel("Working…")
+                }
             }
-            .disabled(busy)
+            .disabled(backup.isWorking)
             Text("A backup holds every item, its history and the Trash, encrypted with a passphrase of your choosing. Because the vault is bound to this Mac's Secure Enclave, a backup is the only way to move or recover it.")
                 .font(.callout).foregroundStyle(Palette.textMuted)
         }
@@ -102,14 +104,6 @@ struct BackupSettingsView: View {
                 if let message = backup.lastMessage { Label(message, systemImage: "checkmark.circle") }
                 if let error = backup.lastError { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.danger) }
             }
-        }
-    }
-
-    private func run(_ body: @escaping @MainActor () async -> Void) {
-        busy = true
-        Task {
-            await body()
-            busy = false
         }
     }
 }

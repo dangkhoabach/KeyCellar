@@ -1,3 +1,5 @@
+import Foundation
+import KeyCellarCore
 import Testing
 @testable import KeyCellar
 
@@ -23,6 +25,28 @@ import Testing
         let b = BackupManager.fileName(for: .init(timeIntervalSince1970: 1_700_090_000))
         #expect(a < b)
         #expect(a.hasSuffix(".dkbsecret"))
+    }
+
+    /// The Backup page shows a spinner for as long as this is set.
+    @MainActor
+    @Test(arguments: ["correct horse battery", "not the passphrase"])
+    func importIsWorkingUntilItEnds(passphrase: String) async throws {
+        let source = SecretVault(database: try AppDatabase.inMemory(), sealer: SoftwareSealer())
+        try await source.create(SecretItem(kind: .login, title: "Router"), secrets: ["password": SecretBytes("hunter2")])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).dkbsecret")
+        try await VaultBackup.export(vault: source, passphrase: "correct horse battery").write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let database = try AppDatabase.inMemory()
+        let backup = BackupManager(vault: SecretVault(database: database, sealer: SoftwareSealer()), settings: SettingsRepository(dbQueue: database.dbQueue))
+        #expect(!backup.isWorking)
+        let running = Task { await backup.importFile(url, passphrase: passphrase, mode: .merge) }
+        for _ in 0..<1000 where !backup.isWorking { await Task.yield() }
+        #expect(backup.isWorking)
+        #expect(backup.lastMessage == nil && backup.lastError == nil)
+        await running.value
+        #expect(!backup.isWorking)
+        #expect((backup.lastError == nil) == (passphrase == "correct horse battery"))
     }
 
     @Test func passphraseStrengthGrowsWithLengthAndVariety() {

@@ -2789,6 +2789,16 @@
         }
       }
     },
+    "Working…" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý…"
+          }
+        }
+      }
+    },
     "Works from any app. Enter copies the first match, ⌘Enter opens it." : {
       "localizations" : {
         "vi" : {
