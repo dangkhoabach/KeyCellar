@@ -168,6 +168,47 @@ import Testing
         }
     }
 
+    /// Touch ID cancelled halfway through the values: what the editor holds is
+    /// not the stored set, so saving it would delete or replace secrets.
+    @Test func anInterruptedDecryptNeverTouchesTheStoredValues() async throws {
+        let sealer = GatedSealer()
+        let database = try AppDatabase.inMemory()
+        let vault = SecretVault(database: database, sealer: sealer)
+        let items = ItemRepository(dbQueue: database.dbQueue)
+        func answer(_ grants: Bool...) { for granted in grants { sealer.gate.continuation.yield(granted) } }
+        func edit(_ item: SecretItem) -> ItemFormModel {
+            ItemFormModel(mode: .edit(item), vault: vault, items: items, projects: ProjectRepository(dbQueue: database.dbQueue))
+        }
+        let env = SecretItem(kind: .envSet, title: "env")
+        try await vault.create(env, secrets: ["env.A": SecretBytes("1"), "env.B": SecretBytes("2")])
+        let codes = SecretItem(kind: .recoveryCodes, title: "codes")
+        try await vault.create(codes, secrets: ["codes": SecretBytes("aaaa-1111")])
+
+        let envForm = edit(env)
+        answer(true, false)
+        await envForm.loadForEditing()
+        envForm.envText = "NEW=3"
+        #expect(await envForm.save() == false)
+        #expect(try items.blobs(for: env.id).map(\.field).sorted() == ["env.A", "env.B"])
+
+        let codesForm = edit(codes)
+        answer(false)
+        await codesForm.loadForEditing()
+        codesForm.values["codes"] = "bbbb-2222"
+        #expect(await codesForm.save() == false)
+        answer(true)
+        #expect(try await vault.reveal(itemId: codes.id, field: "codes").string == "aaaa-1111")
+
+        // Read again and answered this time: the whole set is there to edit.
+        answer(true, true)
+        await envForm.loadForEditing()
+        #expect(envForm.saveError == nil)
+        #expect(Set(envForm.envText.split(separator: "\n")) == ["A=1", "B=2"])
+        envForm.envText = "A=1\nNEW=3"
+        #expect(await envForm.save())
+        #expect(try items.blobs(for: env.id).map(\.field).sorted() == ["env.A", "env.NEW"])
+    }
+
     // MARK: Recovery codes (fixtures are made up)
 
     private func createCodes(_ env: Env, _ text: String) async throws -> SecretItem {

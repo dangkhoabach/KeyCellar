@@ -2624,6 +2624,16 @@
         }
       }
     },
+    "Try Again" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        }
+      }
+    },
     "Unfavorite" : {
       "localizations" : {
         "vi" : {

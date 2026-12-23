@@ -81,7 +81,7 @@ struct ItemFormView: View {
                 }
                 Section(kind == .envSet ? "Variables" : "Secrets") {
                     if kind == .envSet {
-                        envEditor.disabled(model.isLoading)
+                        envEditor.disabled(model.isLoading || model.loadFailed)
                     }
                     ForEach(kind.template.secretFields, id: \.key) { spec in
                         secretField(spec)
@@ -112,12 +112,15 @@ struct ItemFormView: View {
                 if let message = model.validationMessage ?? model.saveError {
                     Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(Palette.danger).font(.callout)
                 }
+                if model.loadFailed {
+                    Button("Try Again") { Task { await model.loadForEditing() } }
+                }
                 Spacer()
                 Button("Cancel", role: .cancel, action: onDone).keyboardShortcut(.cancelAction)
                 Button(model.isEditing ? "Save" : "Add") { save() }
                     .keyboardShortcut(.defaultAction)
                     .primaryButton()
-                    .disabled(saving || model.isLoading)
+                    .disabled(saving || model.isLoading || model.loadFailed)
             }
             .padding(12)
         }
@@ -146,7 +149,7 @@ struct ItemFormView: View {
     private func secretField(_ spec: FieldSpec) -> some View {
         let prompt = model.isEditing ? Text("Leave empty to keep the current value") : Text("")
         if spec.key == "codes" {
-            recoveryCodesEditor.disabled(model.isLoading)
+            recoveryCodesEditor.disabled(model.isLoading || model.loadFailed)
         } else if spec.isMultiline {
             LabeledContent(LocalizedStringKey(spec.label)) {
                 VStack(alignment: .trailing, spacing: 2) {
@@ -233,6 +236,8 @@ struct ItemFormView: View {
                     let used = codes.filter(\.used).count
                     if model.isLoading {
                         SkeletonBlock(width: 90, height: 9).skeleton().accessibilityHidden(true)
+                    } else if model.loadFailed {
+                        // Not read, which is not the same as none.
                     } else if codes.isEmpty {
                         Text("No codes found").foregroundStyle(Palette.danger)
                     } else if used > 0 {

@@ -51,6 +51,10 @@ final class ItemFormModel: Identifiable {
     var replacingCodes = false
     private(set) var validationMessage: String?
     private(set) var isLoading = false
+    /// The current values could not all be read (Touch ID cancelled, say).
+    /// What the editor then holds is not the stored set, so it can't be saved
+    /// until `loadForEditing` has gone through.
+    private(set) var loadFailed = false
     private(set) var saveError: String?
 
     private let vault: SecretVault
@@ -147,27 +151,36 @@ final class ItemFormModel: Identifiable {
             return
         }
         guard item.kind == .envSet else { return }
-        isLoading = true
+        beginLoading()
         defer { isLoading = false }
         do {
             let blobs = try items.blobs(for: item.id).filter { $0.slot == 0 && $0.field.hasPrefix(SecretItem.envFieldPrefix) }
             var pairs: [DotEnvFile.Pair] = []
+            var stored: [String: String] = [:]
             for blob in blobs.sorted(by: { $0.createdAt < $1.createdAt }) {
                 let key = String(blob.field.dropFirst(SecretItem.envFieldPrefix.count))
                 let value = try await vault.reveal(itemId: item.id, field: blob.field)
                 pairs.append((key, value.string))
-                originalEnv[key] = value.string
+                stored[key] = value.string
             }
+            originalEnv = stored
             envText = DotEnvFile.serialize(pairs)
         } catch {
+            loadFailed = true
             saveError = error.localizedDescription
         }
+    }
+
+    private func beginLoading() {
+        isLoading = true
+        loadFailed = false
+        saveError = nil
     }
 
     /// Shows the set as `serialize` writes it, used codes marked `[x]`, so
     /// the used state can be edited along with the codes.
     private func loadCodesForEditing(_ item: SecretItem) async {
-        isLoading = true
+        beginLoading()
         defer { isLoading = false }
         do {
             originalCodes = try await vault.reveal(itemId: item.id, field: "codes").string
@@ -175,6 +188,7 @@ final class ItemFormModel: Identifiable {
             let used = item.usedRecoveryCodes
             values["codes"] = RecoveryCodes.serialize(originalCodes.enumerated().map { .init($1, used: used[$0 + 1] != nil) })
         } catch {
+            loadFailed = true
             saveError = error.localizedDescription
         }
     }
@@ -201,7 +215,7 @@ final class ItemFormModel: Identifiable {
 
     func save() async -> Bool {
         validationMessage = validate()
-        guard validationMessage == nil, let kind else { return false }
+        guard validationMessage == nil, !loadFailed, let kind else { return false }
         do {
             let project = try resolveProject()
             let tags = tagsText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
